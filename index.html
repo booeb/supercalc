@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>সবুজ অ্যাডভান্সড ৮০-ইন-১ ক্যালকুলেটর</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Inter & Hind Siliguri Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* মূল রেফারেন্স ছবির সবুজ-টিল কালার প্যালেট ও গ্লাসমরফিজম স্টাইল */
+        :root {
+            --bg-mint: #85c872;
+            --bg-emerald: #399665;
+            --bg-teal-dark: #046865;
+            --bg-teal-deep: #043a37;
+            --glass-light: rgba(240, 249, 241, 0.24);
+            --glass-mid: rgba(57, 150, 101, 0.42);
+            --glass-dark: rgba(4, 104, 101, 0.58);
+            --accent-eq: #075b56;
+            --border-glass: rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #98d483 0%, #85c872 45%, #5fb36d 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ছবির মাঝের বড় ডিপ-টিল বৃত্তাকার ব্যাকগ্রাউন্ড */
+        .teal-backdrop-circle {
+            position: fixed;
+            width: min(84vw, 700px);
+            height: min(84vw, 700px);
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 25%, #128c85 0%, #046865 55%, #043a37 100%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -48%) translateZ(-40px);
+            z-index: 0;
+            pointer-events: none;
+            box-shadow: 0 30px 80px rgba(4, 58, 55, 0.42), inset 0 4px 24px rgba(152, 212, 131, 0.22);
+        }
+
+        /* পুরো কন্টেইনারে 3D পারস্পেক্টিভ গভীরতা */
+        .scene-3d {
+            perspective: 1400px;
+            transform-style: preserve-3d;
+        }
+
+        .glass-card {
+            background: linear-gradient(155deg, rgba(133, 200, 114, 0.48) 0%, rgba(57, 150, 101, 0.56) 48%, rgba(4, 104, 101, 0.74) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            position: relative;
+            z-index: 10;
+            transform-style: preserve-3d;
+            transform: rotateX(2.5deg) rotateY(-2deg) translateZ(12px);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            box-shadow:
+                0 24px 50px rgba(4, 58, 55, 0.36),
+                0 8px 0 rgba(4, 58, 55, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.38);
+        }
+
+        .glass-card:hover {
+            transform: rotateX(1deg) rotateY(0deg) translateZ(20px);
+            box-shadow:
+                0 30px 60px rgba(4, 58, 55, 0.42),
+                0 10px 0 rgba(4, 58, 55, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+
+        .calc-btn {
+            background: linear-gradient(180deg, rgba(240, 249, 241, 0.30) 0%, rgba(240, 249, 241, 0.16) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #ffffff;
+            transform: translateZ(6px);
+            box-shadow: 0 5px 0 rgba(4, 58, 55, 0.45), 0 8px 16px rgba(4, 58, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .calc-btn:hover {
+            background: linear-gradient(180deg, rgba(240, 249, 241, 0.40) 0%, rgba(240, 249, 241, 0.24) 100%);
+            transform: translateZ(10px) translateY(-1px);
+        }
+
+        .calc-btn:active {
+            transform: translateZ(2px) translateY(4px);
+            box-shadow: 0 1px 0 rgba(4, 58, 55, 0.45), 0 3px 8px rgba(4, 58, 55, 0.2);
+        }
+
+        .calc-btn-op {
+            background: linear-gradient(180deg, rgba(11, 123, 117, 0.72) 0%, rgba(4, 104, 101, 0.62) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 5px 0 rgba(4, 58, 55, 0.55), 0 8px 16px rgba(4, 58, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        }
+
+        .calc-btn-op:hover {
+            background: linear-gradient(180deg, rgba(11, 123, 117, 0.85) 0%, rgba(4, 104, 101, 0.75) 100%);
+        }
+
+        .calc-btn-eq {
+            background: linear-gradient(165deg, #0e8d86 0%, #075b56 60%, #043a37 100%);
+            border: 1px solid rgba(133, 200, 114, 0.72);
+            transform: translateZ(8px);
+            box-shadow:
+                0 6px 0 #032d2b,
+                0 0 24px rgba(7, 91, 86, 0.82),
+                inset 0 1px 1px rgba(255, 255, 255, 0.42);
+        }
+
+        .calc-btn-eq:hover {
+            filter: brightness(1.08);
+            transform: translateZ(12px) translateY(-1px);
+        }
+
+        .calc-btn-eq:active {
+            transform: translateZ(2px) translateY(5px);
+            box-shadow: 0 1px 0 #032d2b, 0 0 12px rgba(7, 91, 86, 0.65);
+        }
+
+        .mem-btn {
+            background: linear-gradient(180deg, rgba(4, 104, 101, 0.45) 0%, rgba(4, 58, 55, 0.52) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f0f9f1;
+            box-shadow: 0 3px 0 rgba(4, 58, 55, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+            cursor: pointer;
+        }
+
+        .mem-btn:hover {
+            background: rgba(4, 104, 101, 0.72);
+        }
+
+        .mem-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(4, 58, 55, 0.48);
+        }
+
+        /* কাস্টম সবুজ-টিল ফিচার সিলেক্টর ড্রপডাউন */
+        .custom-picker-panel {
+            background: linear-gradient(160deg, #075b56 0%, #044744 65%, #043a37 100%);
+            border: 1px solid rgba(133, 200, 114, 0.62);
+            box-shadow: 0 24px 48px rgba(4, 58, 55, 0.68), 0 6px 0 #032d2b, inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transform: translateZ(24px);
+        }
+
+        /* 3D লেয়ার ও বাটন এলিভেশন */
+        .btn-3d {
+            transform: translateZ(8px);
+            box-shadow: 0 4px 0 rgba(4, 58, 55, 0.48), 0 8px 18px rgba(4, 58, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.15s ease;
+        }
+
+        .btn-3d:hover {
+            transform: translateZ(12px) translateY(-1px);
+        }
+
+        .btn-3d:active {
+            transform: translateZ(2px) translateY(3px);
+            box-shadow: 0 1px 0 rgba(4, 58, 55, 0.48), 0 3px 8px rgba(4, 58, 55, 0.2);
+        }
+
+        .picker-option-btn {
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+
+        .picker-option-btn:hover {
+            background: rgba(133, 200, 114, 0.18);
+        }
+
+        .picker-option-active {
+            background: rgba(57, 150, 101, 0.42);
+            border-color: rgba(133, 200, 114, 0.7);
+        }
+
+        /* ফ্লোটিং মিনি ক্যালকুলেটর উইন্ডো স্টাইল */
+        .floating-calc-mode {
+            position: fixed !important;
+            z-index: 230 !important;
+            width: min(92vw, 355px) !important;
+            max-height: 84vh !important;
+            overflow-y: auto !important;
+            border-radius: 24px !important;
+            box-shadow: 0 28px 65px rgba(4, 58, 55, 0.82), 0 8px 0 rgba(4, 58, 55, 0.55), 0 0 0 1px rgba(152, 212, 131, 0.65) !important;
+            transform: none !important;
+            transition: box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .floating-drag-handle {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .floating-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        /* কাস্টম স্ক্রলবার */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(4, 58, 55, 0.22);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(240, 249, 241, 0.35);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6">
+    <!-- ডিপ-টিল বৃত্তাকার ব্যাকগ্রাউন্ড -->
+    <div class="teal-backdrop-circle"></div>
+
+    <!-- মূল কন্টেইনার -->
+    <div class="scene-3d relative z-10 max-w-7xl mx-auto space-y-4">
+        <!-- টপ হেডার বার -->
+        <header class="relative z-[70] flex items-start justify-between gap-3 px-4 py-3 rounded-2xl" style="background: rgba(4, 104, 101, 0.62); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 16px 36px rgba(4, 58, 55, 0.36), 0 5px 0 rgba(4, 58, 55, 0.28), inset 0 1px 0 rgba(255,255,255,0.38);">
+            <!-- বাম পাশে আরেকটু নিচে কোণায় অতি ছোট (?) বাটন -->
+            <div class="relative z-[75] flex items-end self-stretch pt-5">
+                <button id="info-question-btn" type="button" onclick="toggleInfoPopup(event)" title="অ্যাপ পরিচিতি দেখুন" class="btn-3d w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white hover:opacity-95 cursor-pointer select-none" style="background: #075b56; border: 1px solid rgba(133, 200, 114, 0.72);">
+                    ?
+                </button>
+            </div>
+
+            <!-- একদম মাঝখানে 'S' মনোগ্রাম লোগো + uperCalc (কাছাকাছি দূরত্বে) -->
+            <div class="flex items-center justify-center gap-1 self-center" style="transform: translateZ(14px);">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center shadow-inner shrink-0" style="background: rgba(4, 58, 55, 0.6); border: 1px solid rgba(152, 212, 131, 0.6); box-shadow: 0 4px 0 rgba(4, 58, 55, 0.45);">
+                    <svg viewBox="0 0 32 32" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="S Logo">
+                        <path d="M21.5 6.5C22.2 6.5 22.6 7.3 22.1 7.9L18.2 12.6L21.6 13.4C24.5 14.1 26.5 16.7 26.5 19.7C26.5 23.3 23.6 26.2 20 26.2H11.2L14.8 21.8H19.6C21.1 21.8 22.2 20.7 22.2 19.3C22.2 18.1 21.4 17.1 20.2 16.8L13.5 15.2L18.8 8.8L12.5 8.8C10.9 8.8 9.8 9.9 9.8 11.4C9.8 12.6 10.6 13.6 11.8 13.9L10.3 17.9C7.6 17.2 5.5 14.7 5.5 11.8C5.5 8.9 7.8 6.5 10.7 6.5H21.5Z" fill="#b8f25b"/>
+                        <path d="M10.5 25.5C9.8 25.5 9.4 24.7 9.9 24.1L13.6 19.6L10.2 18.8C8.9 18.5 8 17.4 7.8 16.1L11.7 17.1L7.2 22.6L14.5 22.6L11.4 25.5H10.5Z" fill="#98d483"/>
+                    </svg>
+                </span>
+                <span class="text-sm sm:text-base font-bold tracking-wide text-white leading-none" style="text-shadow: 0 2px 6px rgba(4, 58, 55, 0.55);">uperCalc</span>
+                <span id="memory-badge" class="hidden ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background: rgba(133, 200, 114, 0.28); border: 1px solid rgba(255,255,255,0.3);">
+                    M সক্রিয়
+                </span>
+            </div>
+
+            <!-- ডান পাশে থ্রি-ডট মেনু -->
+            <div class="relative z-[80] flex items-center gap-2">
+                <button id="ict-menu-btn" type="button" onclick="toggleThreeDotMenu(event)" aria-label="মেনু" class="btn-3d w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 cursor-pointer" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(255,255,255,0.28);">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="15" y2="12"></line>
+                        <line x1="4" y1="17" x2="11" y2="17"></line>
+                    </svg>
+                </button>
+
+                <!-- থ্রি-ডট ড্রপডাউন মেনু -->
+                <div id="ict-dropdown" onclick="event.stopPropagation()" class="hidden fixed sm:absolute right-3 sm:right-0 top-16 sm:top-12 w-[calc(100vw-1.5rem)] sm:w-96 max-h-[82vh] overflow-y-auto rounded-2xl p-3.5 shadow-2xl z-[200] space-y-3" style="background: linear-gradient(160deg, #075b56 0%, #054744 65%, #043a37 100%); border: 1px solid rgba(133, 200, 114, 0.65); backdrop-filter: blur(20px); box-shadow: 0 24px 50px rgba(4, 58, 55, 0.72), 0 6px 0 #032d2b;">
+                    <!-- সার্চ বার -->
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-white/70 text-xs"></i>
+                        <input id="menu-feature-search" type="text" oninput="renderMenuFeatures()" placeholder="৮০টি ফিচার বা ICT খুঁজুন..." class="w-full pl-9 pr-3 py-2 rounded-xl text-sm text-white placeholder-white/60 focus:outline-none" style="background: rgba(4, 58, 55, 0.65); border: 1px solid rgba(255,255,255,0.22);" />
+                    </div>
+
+                    <!-- সিরিয়াল ১-কলাম অপশন: ICT, গিটার ও বিভাগসমূহ -->
+                    <div class="space-y-1.5">
+                        <button type="button" onclick="event.stopPropagation(); openIctInDashboard('base')" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center justify-between hover:bg-white/15 transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-microchip text-[#98d483]"></i>
+                                <span>ICT সংখ্যা পদ্ধতি</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-white/65"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); openGuitarOverlay()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center justify-between hover:bg-white/15 transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-guitar text-[#98d483]"></i>
+                                <span>গিটার (Guitar)</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-[10px] text-white/65"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); toggleMenuCategoriesView()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center justify-between hover:bg-white/15 transition cursor-pointer" style="background: rgba(57, 150, 101, 0.45); border: 1px solid rgba(133, 200, 114, 0.45);">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-[#98d483]"></i>
+                                <span>বিভাগসমূহ (৮০টি ফিচার)</span>
+                            </span>
+                            <i id="menu-cat-chevron" class="fa-solid fa-chevron-down text-[10px] text-[#98d483] transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <!-- বিভাগসমূহ প্যানেল -->
+                    <div id="menu-categories-panel" class="hidden space-y-2 pt-1 border-t border-white/15">
+                        <div id="menu-category-chips" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto pr-0.5"></div>
+                        <div id="menu-category-features" class="max-h-52 overflow-y-auto space-y-1 pr-0.5"></div>
+                    </div>
+
+                    <!-- ৮০টি ফিচারের সিরিয়াল তালিকা -->
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] text-white/75 mb-1.5 px-1">
+                            <span>সকল গাণিতিক ফিচার (সিরিয়াল ১–৮০)</span>
+                            <span id="menu-feature-count">৮০টি</span>
+                        </div>
+                        <div id="menu-features-list" class="max-h-56 overflow-y-auto flex flex-col space-y-1 pr-1"></div>
+                    </div>
+
+                    <!-- নিচে সেটিংস অপশন -->
+                    <div class="pt-2 border-t border-white/15">
+                        <button type="button" onclick="event.stopPropagation(); openSettingsModal()" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between hover:bg-white/15 transition cursor-pointer" style="background: rgba(4, 58, 55, 0.65); border: 1px solid rgba(255,255,255,0.22);">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-gear text-[#98d483]"></i>
+                                <span>সেটিংস (Settings)</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-xs text-white/70"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- মূল গ্রিড লেআউট -->
+        <main class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- মূল হিসাব বক্সের উপরে ভাসমান গিটার ওভারলে পেজ -->
+            <div id="guitar-overlay-page" onclick="event.stopPropagation()" class="hidden fixed inset-4 sm:inset-auto sm:top-20 sm:left-1/2 sm:-translate-x-1/2 sm:w-[min(92vw,720px)] z-[220] rounded-3xl p-4 sm:p-6 flex flex-col justify-between max-h-[85vh] overflow-y-auto" style="background: rgba(4, 58, 55, 0.96); backdrop-filter: blur(18px); border: 1px solid rgba(133, 200, 114, 0.65); box-shadow: 0 28px 60px rgba(4, 58, 55, 0.85);">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: rgba(57, 150, 101, 0.45);">
+                                <i class="fa-solid fa-guitar text-[#98d483]"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold">গিটার টিউনার ও ফ্রিকোয়েন্সি ল্যাব</h2>
+                                <p class="text-xs text-white/75">তারের কম্পাঙ্ক ও হারমোনিক অনুপাত যাচাই করুন</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeGuitarOverlay()" class="px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/15 transition cursor-pointer" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);">
+                            বন্ধ করুন <i class="fa-solid fa-xmark ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="playGuitarNote('E2', 82.41)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">৬ষ্ঠ তার (মোটা)</div>
+                            <div class="text-lg font-bold text-[#98d483]">E2</div>
+                            <div class="text-xs text-white/85">82.41 Hz</div>
+                        </button>
+                        <button type="button" onclick="playGuitarNote('A2', 110.00)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">৫ম তার</div>
+                            <div class="text-lg font-bold text-[#98d483]">A2</div>
+                            <div class="text-xs text-white/85">110.00 Hz</div>
+                        </button>
+                        <button type="button" onclick="playGuitarNote('D3', 146.83)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">৪র্থ তার</div>
+                            <div class="text-lg font-bold text-[#98d483]">D3</div>
+                            <div class="text-xs text-white/85">146.83 Hz</div>
+                        </button>
+                        <button type="button" onclick="playGuitarNote('G3', 196.00)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">৩য় তার</div>
+                            <div class="text-lg font-bold text-[#98d483]">G3</div>
+                            <div class="text-xs text-white/85">196.00 Hz</div>
+                        </button>
+                        <button type="button" onclick="playGuitarNote('B3', 246.94)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">২য় তার</div>
+                            <div class="text-lg font-bold text-[#98d483]">B3</div>
+                            <div class="text-xs text-white/85">246.94 Hz</div>
+                        </button>
+                        <button type="button" onclick="playGuitarNote('E4', 329.63)" class="p-3 rounded-2xl text-left hover:scale-[1.02] transition cursor-pointer" style="background: rgba(57, 150, 101, 0.35); border: 1px solid rgba(255,255,255,0.2);">
+                            <div class="text-xs text-white/75">১ম তার (চিকন)</div>
+                            <div class="text-lg font-bold text-[#98d483]">E4</div>
+                            <div class="text-xs text-white/85">329.63 Hz</div>
+                        </button>
+                    </div>
+
+                    <div id="guitar-status-box" class="p-3.5 rounded-2xl text-xs sm:text-sm" style="background: rgba(7, 91, 86, 0.65); border: 1px solid rgba(255,255,255,0.2);">
+                        যেকোনো তারের বাটনে ক্লিক করে নোট ও কম্পাঙ্ক শুনুন। (ফ্রেট সূত্র: $f_n = f_0 \times 2^{n/12}$)
+                    </div>
+                </div>
+            </div>
+
+            <!-- বাম কলাম: স্ট্যান্ডার্ড ও সায়েন্টিফিক ক্যালকুলেটর -->
+            <section id="main-calc-panel" class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+                <!-- ফ্লোটিং মোড টপ কন্ট্রোল বার -->
+                <div id="calc-floating-bar" class="floating-drag-handle flex items-center justify-between gap-2 pb-1 border-b border-white/15">
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-white/85 select-none">
+                        <i class="fa-solid fa-grip-lines text-[#98d483]"></i>
+                        <span id="float-mode-status">স্ট্যান্ডার্ড মোড</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="float-toggle-btn" type="button" onclick="toggleFloatingCalculator(event)" title="ভাসমান মিনি ক্যালকুলেটর চালু/বন্ধ করুন" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1 hover:brightness-110 transition cursor-pointer" style="background: rgba(4, 58, 55, 0.68); border: 1px solid rgba(133, 200, 114, 0.55);">
+                            <i id="float-toggle-icon" class="fa-solid fa-down-left-and-up-right-to-center text-[10px] text-[#b8f25b]"></i>
+                            <span id="float-toggle-text">মিনি ওভারলে</span>
+                        </button>
+                        <button id="pip-popout-btn" type="button" onclick="openBrowserPipWindow(event)" title="আলাদা পপ-আউট উইন্ডোতে খুলুন" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-white/90 hover:bg-white/15 transition cursor-pointer" style="background: rgba(4, 58, 55, 0.52); border: 1px solid rgba(255,255,255,0.22);">
+                            <i class="fa-solid fa-up-right-from-square text-[10px] text-[#98d483]"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ডিসপ্লে স্ক্রিন -->
+                <div class="rounded-2xl p-4 text-right space-y-1" style="background: rgba(4, 58, 55, 0.38); border: 1px solid rgba(255,255,255,0.18);">
+                    <div class="flex items-center justify-between text-xs text-white/75">
+                        <span id="angle-mode-label" class="px-2 py-0.5 rounded-md font-semibold" style="background: rgba(255,255,255,0.14);">DEG</span>
+                        <span id="calc-expression" class="truncate max-w-[75%]"></span>
+                    </div>
+                    <div id="calc-display" class="text-3xl sm:text-4xl font-bold tracking-tight break-all">0</div>
+                </div>
+
+                <!-- মেমোরি রো -->
+                <div class="grid grid-cols-5 gap-1.5 text-xs font-semibold">
+                    <button type="button" onclick="memClear()" class="mem-btn py-2 rounded-xl">MC</button>
+                    <button type="button" onclick="memRecall()" class="mem-btn py-2 rounded-xl">MR</button>
+                    <button type="button" onclick="memAdd()" class="mem-btn py-2 rounded-xl">M+</button>
+                    <button type="button" onclick="memSub()" class="mem-btn py-2 rounded-xl">M-</button>
+                    <button type="button" onclick="memStore()" class="mem-btn py-2 rounded-xl">MS</button>
+                </div>
+
+                <!-- সায়েন্টিফিক শর্টকাট রো -->
+                <div class="grid grid-cols-4 gap-2 text-xs sm:text-sm font-semibold">
+                    <button type="button" onclick="applySciFunc('sin')" class="calc-btn py-2.5 rounded-2xl">sin</button>
+                    <button type="button" onclick="applySciFunc('cos')" class="calc-btn py-2.5 rounded-2xl">cos</button>
+                    <button type="button" onclick="applySciFunc('tan')" class="calc-btn py-2.5 rounded-2xl">tan</button>
+                    <button type="button" onclick="toggleAngleMode()" id="deg-rad-btn" class="calc-btn py-2.5 rounded-2xl">deg</button>
+                </div>
+
+                <!-- মূল কীপ্যাড -->
+                <div class="grid grid-cols-4 gap-2.5 text-base sm:text-lg font-semibold">
+                    <button type="button" onclick="clearAll()" class="calc-btn py-3.5 rounded-2xl">AC</button>
+                    <button type="button" onclick="backspace()" class="calc-btn py-3.5 rounded-2xl"><i class="fa-solid fa-delete-left"></i></button>
+                    <button type="button" onclick="appendVal('/')" class="calc-btn calc-btn-op py-3.5 rounded-2xl">/</button>
+                    <button type="button" onclick="appendVal('*')" class="calc-btn calc-btn-op py-3.5 rounded-2xl">*</button>
+
+                    <button type="button" onclick="appendVal('7')" class="calc-btn py-3.5 rounded-2xl">7</button>
+                    <button type="button" onclick="appendVal('8')" class="calc-btn py-3.5 rounded-2xl">8</button>
+                    <button type="button" onclick="appendVal('9')" class="calc-btn py-3.5 rounded-2xl">9</button>
+                    <button type="button" onclick="appendVal('-')" class="calc-btn calc-btn-op py-3.5 rounded-2xl">-</button>
+
+                    <button type="button" onclick="appendVal('4')" class="calc-btn py-3.5 rounded-2xl">4</button>
+                    <button type="button" onclick="appendVal('5')" class="calc-btn py-3.5 rounded-2xl">5</button>
+                    <button type="button" onclick="appendVal('6')" class="calc-btn py-3.5 rounded-2xl">6</button>
+                    <button type="button" onclick="appendVal('+')" class="calc-btn calc-btn-op row-span-2 py-3.5 rounded-2xl flex items-center justify-center">+</button>
+
+                    <button type="button" onclick="appendVal('1')" class="calc-btn py-3.5 rounded-2xl">1</button>
+                    <button type="button" onclick="appendVal('2')" class="calc-btn py-3.5 rounded-2xl">2</button>
+                    <button type="button" onclick="appendVal('3')" class="calc-btn py-3.5 rounded-2xl">3</button>
+
+                    <button type="button" onclick="appendVal('0')" class="calc-btn col-span-2 py-3.5 rounded-2xl">0</button>
+                    <button type="button" onclick="appendVal('.')" class="calc-btn py-3.5 rounded-2xl">.</button>
+                    <button type="button" onclick="calculateResult()" class="calc-btn-eq py-3.5 rounded-2xl text-xl font-bold cursor-pointer">=</button>
+                </div>
+            </section>
+
+            <!-- ডান কলাম: ৮০টি ফিচার সিলেক্টর, ইনপুট বক্স, ফলাফল ও হিস্ট্রি -->
+            <section class="lg:col-span-7 space-y-4">
+                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+                        <div>
+                            <span id="feature-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-[#b8f25b] mb-1" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(133, 200, 114, 0.35);">#1 • মৌলিক গণিত</span>
+                            <h2 id="active-feature-title" class="text-base sm:text-lg font-bold text-white">যোগ (Addition)</h2>
+                        </div>
+                        <button type="button" onclick="loadSampleInput()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#f0f9f1] hover:bg-white/15 active:scale-95 transition cursor-pointer" style="background: rgba(4, 58, 55, 0.5); border: 1px solid rgba(255,255,255,0.22);">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-[#98d483]"></i> নমুনা মান
+                        </button>
+                    </div>
+
+                    <div class="relative z-20">
+                        <label for="all-80-picker-trigger" class="block text-[11px] font-semibold text-white/85 mb-1">ফিচার নির্বাচন করুন (সিরিয়াল ১ থেকে ৮০)</label>
+                        <button id="all-80-picker-trigger" type="button" onclick="toggleFeaturePicker(event)" class="w-full px-3 py-2 rounded-xl text-xs font-medium text-white flex items-center justify-between gap-2 focus:outline-none cursor-pointer transition hover:brightness-105" style="background: rgba(4, 58, 55, 0.62); border: 1px solid rgba(133, 200, 114, 0.45);">
+                            <span id="all-80-picker-label" class="truncate text-left">1. যোগ (Addition) — [মৌলিক গণিত]</span>
+                            <i id="all-80-picker-chevron" class="fa-solid fa-chevron-down text-[10px] text-[#98d483] shrink-0 transition-transform"></i>
+                        </button>
+
+                        <div id="all-80-picker-panel" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 mt-1.5 rounded-2xl p-2 custom-picker-panel space-y-1.5">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-white/65"></i>
+                                <input id="picker-search-input" type="text" oninput="renderFeaturePickerList()" placeholder="নম্বর বা নাম দিয়ে দ্রুত খুঁজুন..." class="w-full pl-7 pr-2.5 py-1.5 rounded-lg text-[11px] text-white placeholder-white/55 focus:outline-none" style="background: rgba(4, 58, 55, 0.75); border: 1px solid rgba(255,255,255,0.2);" />
+                            </div>
+                            <div id="all-80-picker-list" class="max-h-48 overflow-y-auto space-y-0.5 pr-0.5"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label id="feature-input-label" for="feature-input-box" class="block text-xs sm:text-sm font-semibold text-white/90">সংখ্যাগুলো লিখুন (কমা দিয়ে)</label>
+                        <input id="feature-input-box" type="text" onkeydown="if(event.key==='Enter') runFeatureCalculation()" placeholder="যেমন: 120, 450, 330" class="w-full px-4 py-3 rounded-2xl text-sm sm:text-base text-white placeholder-white/55 focus:outline-none" style="background: rgba(4, 58, 55, 0.45); border: 1px solid rgba(255,255,255,0.28);" />
+                        <p id="feature-helper-text" class="text-xs text-white/75"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="runFeatureCalculation(true)" class="btn-3d px-5 py-2.5 rounded-2xl text-sm font-bold text-white flex items-center gap-2 hover:brightness-110 cursor-pointer" style="background: linear-gradient(135deg, #0b7b75 0%, #075b56 100%); border: 1px solid rgba(133, 200, 114, 0.7);">
+                            <i class="fa-solid fa-play text-xs"></i>
+                            <span>হিসাব করুন</span>
+                        </button>
+                        <button type="button" onclick="resetFeatureInput()" class="btn-3d px-4 py-2.5 rounded-2xl text-sm font-semibold text-white hover:bg-white/15 cursor-pointer" style="background: rgba(4, 58, 55, 0.48); border: 1px solid rgba(255,255,255,0.24);">
+                            <i class="fa-solid fa-rotate-right mr-1 text-xs"></i> রিসেট
+                        </button>
+                        <button type="button" onclick="copyFeatureResult()" class="btn-3d px-4 py-2.5 rounded-2xl text-sm font-semibold text-white hover:bg-white/15 cursor-pointer" style="background: rgba(240, 249, 241, 0.22); border: 1px solid rgba(255,255,255,0.28);">
+                            <i class="fa-regular fa-copy mr-1"></i> ফলাফল কপি
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl p-4 space-y-1.5" style="background: rgba(4, 58, 55, 0.48); border: 1px solid rgba(255,255,255,0.2);">
+                        <div class="flex items-center justify-between text-xs text-white/70">
+                            <span>ফলাফল ও বিশ্লেষণ</span>
+                            <span id="copy-toast" class="text-[#98d483] font-semibold hidden">কপি হয়েছে!</span>
+                        </div>
+                        <div id="feature-output-main" class="text-lg sm:text-xl font-bold text-white">ফলাফল দেখতে মান লিখে "হিসাব করুন" চাপুন।</div>
+                        <div id="feature-output-steps" class="text-xs sm:text-sm text-white/80 leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- সাম্প্রতিক হিসাবের হিস্ট্রি -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-xs text-white/80"></i>
+                            <span>সাম্প্রতিক হিসাব (History)</span>
+                        </h2>
+                        <span id="history-count-badge" class="text-xs px-2.5 py-0.5 rounded-full" style="background: rgba(4, 58, 55, 0.4);">০টি</span>
+                    </div>
+                    <div id="history-list" class="max-h-44 overflow-y-auto space-y-2 text-xs sm:text-sm">
+                        <div class="text-white/70 py-2">এখনো কোনো হিসাব সংরক্ষিত নেই।</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ফিডব্যাক ফুটার সেকশন -->
+        <footer class="glass-card rounded-3xl p-4 sm:p-6 space-y-3">
+            <div class="space-y-1">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-comment-dots text-[#f0f9f1]"></i>
+                    <span>আপনার মতামত ও পরামর্শ</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                    আরো উন্নত করার জন্য আপনাদের সাহায্য প্রয়োজন আপনারা দয়া করে কি কি এখানে সংশোধন করা যেতে পারে বলে মনে করেন তা আমাদেরকে বলেন।
+                </p>
+            </div>
+            <form onsubmit="submitFeedback(event)" class="space-y-2.5">
+                <input id="feedback-input" type="text" required placeholder="আপনার মূল্যবান পরামর্শ বা সংশোধনের মতামত লিখুন..." class="w-full px-4 py-2.5 rounded-2xl text-sm text-white placeholder-white/60 focus:outline-none" style="background: rgba(4, 58, 55, 0.45); border: 1px solid rgba(255,255,255,0.25);" />
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="sendFeedbackViaEmail()" class="btn-3d px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 hover:brightness-110 cursor-pointer" style="background: #075b56; border: 1px solid rgba(133, 200, 114, 0.65);">
+                        <i class="fa-solid fa-envelope text-[#98d483]"></i>
+                        <span>ইমেইলে পাঠান</span>
+                    </button>
+                    <button type="button" onclick="sendFeedbackViaWhatsApp()" class="btn-3d px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 hover:brightness-110 cursor-pointer" style="background: linear-gradient(135deg, #259e63 0%, #075b56 100%); border: 1px solid rgba(152, 212, 131, 0.75);">
+                        <i class="fa-brands fa-whatsapp text-[#b8f25b]"></i>
+                        <span>হোয়াটসঅ্যাপে পাঠান</span>
+                    </button>
+                    <button type="submit" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white/90 hover:bg-white/15 transition cursor-pointer" style="background: rgba(4, 58, 55, 0.52); border: 1px solid rgba(255,255,255,0.22);">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> সংরক্ষণ ও লিংক দেখুন
+                    </button>
+                </div>
+            </form>
+            <div id="feedback-status" class="hidden text-xs sm:text-sm font-semibold text-[#f0f9f1] p-3 rounded-xl space-y-2" style="background: rgba(4, 58, 55, 0.62); border: 1px solid rgba(133, 200, 114, 0.4);"></div>
+        </footer>
+    </div>
+
+    <!-- প্রশ্নবোধক (?) ফ্লোটিং পপ-আপ -->
+    <div id="question-info-popup" onclick="event.stopPropagation()" class="hidden fixed top-20 left-3 sm:left-8 z-[110] w-[calc(100vw-1.5rem)] max-w-md rounded-2xl p-4 shadow-2xl transition-all space-y-2.5" style="background: linear-gradient(160deg, #075b56 0%, #054744 70%, #043a37 100%); border: 1px solid #85c872; backdrop-filter: blur(18px); box-shadow: 0 24px 50px rgba(4, 58, 55, 0.72), 0 6px 0 #032d2b;">
+        <div class="flex items-start justify-between gap-3 border-b border-white/15 pb-2">
+            <div>
+                <p class="text-sm sm:text-base font-bold leading-snug bg-gradient-to-r from-[#f0f9f1] via-[#d1ead5] to-[#85c872] bg-clip-text text-transparent">
+                    ৮০টি গাণিতিক, বৈজ্ঞানিক ও বিশেষায়িত শাখা এক প্ল্যাটফর্মে
+                </p>
+                <span class="text-[11px] text-[#98d483] font-medium">ছোট থেকে প্রো লেভেলের শিক্ষার্থীদের জন্য সম্পূর্ণ সহায়ক</span>
+            </div>
+            <button type="button" onclick="closeInfoPopup()" class="w-7 h-7 rounded-full flex items-center justify-center text-white/80 hover:text-white shrink-0 cursor-pointer" style="background: rgba(4, 104, 101, 0.7);">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <div class="text-xs text-white/90 space-y-2 leading-relaxed">
+            <p>
+                <strong>uperCalc</strong>-এ মৌলিক পাটিগণিত থেকে শুরু করে উচ্চতর ক্যালকুলাস, বীজগণিত, জ্যামিতি, পরিসংখ্যান, অর্থ ও কম্পিউটেশনাল গণিতের <strong>৮০টি ফিচার</strong> সিরিয়াল অনুযায়ী সাজানো হয়েছে।
+            </p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                <div class="px-2.5 py-1.5 rounded-xl" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(255,255,255,0.14);">
+                    <span class="text-[#98d483] font-semibold">১–১৮:</span> মৌলিক ও পাটিগণিত
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(255,255,255,0.14);">
+                    <span class="text-[#98d483] font-semibold">১৯–৫২:</span> বীজগণিত, জ্যামিতি ও ক্যালকুলাস
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(255,255,255,0.14);">
+                    <span class="text-[#98d483] font-semibold">৫৩–৬৯:</span> উচ্চতর, ভেক্টর ও বিজ্ঞান
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl" style="background: rgba(4, 58, 55, 0.55); border: 1px solid rgba(255,255,255,0.14);">
+                    <span class="text-[#98d483] font-semibold">৭০–৮০:</span> পরিসংখ্যান ও অর্থ বিশ্লেষণ
+                </div>
+            </div>
+            <p class="text-[11px] text-white/75">
+                এছাড়া ডান পাশের মেনু থেকে <strong>ICT সংখ্যা পদ্ধতি</strong> ও মূল হিসাব বক্সের উপরে <strong>গিটার টিউনার ল্যাব</strong> ব্যবহার করা যাবে।
+            </p>
+        </div>
+    </div>
+
+    <!-- সেটিংস মোডাল -->
+    <div id="settings-modal" onclick="closeSettingsModal()" class="hidden fixed inset-0 z-[250] flex items-center justify-center p-4" style="background: rgba(4, 58, 55, 0.78); backdrop-filter: blur(8px);">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl" style="background: #064e4a; border: 1px solid rgba(133, 200, 114, 0.6);">
+            <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-[#98d483]"></i>
+                    <span>সেটিংস (Settings)</span>
+                </h3>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/15 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div class="flex items-center justify-between p-3 rounded-2xl" style="background: rgba(4, 58, 55, 0.55);">
+                    <div>
+                        <div class="font-semibold">ফ্লোটিং ওভারলে মোড</div>
+                        <div class="text-xs text-white/70">ক্যালকুলেটরকে ভাসমান মিনি উইন্ডোতে রাখুন</div>
+                    </div>
+                    <button id="settings-float-btn" type="button" onclick="toggleFloatingCalculator(event)" class="px-3.5 py-1.5 rounded-xl font-bold text-xs cursor-pointer" style="background: #075b56; border: 1px solid rgba(133, 200, 114, 0.5);">চালু করুন</button>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-2xl" style="background: rgba(4, 58, 55, 0.55);">
+                    <div>
+                        <div class="font-semibold">হিস্ট্রি মুছুন</div>
+                        <div class="text-xs text-white/70">সংরক্ষিত সব হিসাবের তালিকা পরিষ্কার করুন</div>
+                    </div>
+                    <button type="button" onclick="clearHistory()" class="px-3.5 py-1.5 rounded-xl font-semibold text-xs hover:bg-white/15 cursor-pointer" style="background: rgba(57, 150, 101, 0.45); border: 1px solid rgba(255,255,255,0.22);">মুছুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeFeatureId = 1;
+        let selectedMenuCategory = "সব বিভাগ";
+        let currentDisplay = '0';
+        let currentExpr = '';
+        let isDeg = true;
+        let isFloatingCalc = false;
+        let floatPos = { x: null, y: 84 };
+        let isDraggingCalc = false;
+        let dragOffset = { x: 0, y: 0 };
+        let memoryValue = 0;
+        let hasMemory = false;
+        let historyItems = [];
+
+        function applyFloatingPosition() {
+            const panel = document.getElementById('main-calc-panel');
+            if (!panel || !isFloatingCalc) return;
+            const maxX = Math.max(12, window.innerWidth - panel.offsetWidth - 12);
+            const maxY = Math.max(12, window.innerHeight - panel.offsetHeight - 12);
+            if (floatPos.x === null) {
+                floatPos.x = Math.min(maxX, Math.max(12, Math.floor((window.innerWidth - panel.offsetWidth) / 2)));
+            }
+            floatPos.x = Math.min(maxX, Math.max(12, floatPos.x));
+            floatPos.y = Math.min(maxY, Math.max(12, floatPos.y));
+            panel.style.left = `${floatPos.x}px`;
+            panel.style.top = `${floatPos.y}px`;
+        }
+
+        function syncFloatingUi() {
+            const panel = document.getElementById('main-calc-panel');
+            const statusEl = document.getElementById('float-mode-status');
+            const toggleText = document.getElementById('float-toggle-text');
+            const toggleIcon = document.getElementById('float-toggle-icon');
+            const settingsFloatBtn = document.getElementById('settings-float-btn');
+
+            if (!panel) return;
+            if (isFloatingCalc) {
+                panel.classList.add('floating-calc-mode');
+                panel.classList.remove('glass-card');
+                panel.style.background = 'linear-gradient(155deg, rgba(16, 118, 108, 0.97) 0%, rgba(7, 91, 86, 0.98) 55%, rgba(4, 58, 55, 0.99) 100%)';
+                panel.style.backdropFilter = 'blur(22px)';
+                panel.style.border = '1px solid rgba(152, 212, 131, 0.65)';
+                applyFloatingPosition();
+                if (statusEl) statusEl.textContent = 'ভাসমান মিনি মোড (টেনে সরান)';
+                if (toggleText) toggleText.textContent = 'পূর্ণ স্ক্রিন';
+                if (toggleIcon) {
+                    toggleIcon.className = 'fa-solid fa-up-right-and-down-left-from-center text-[10px] text-[#b8f25b]';
+                }
+                if (settingsFloatBtn) settingsFloatBtn.textContent = 'বন্ধ করুন';
+            } else {
+                panel.classList.remove('floating-calc-mode');
+                panel.classList.add('glass-card');
+                panel.style.background = '';
+                panel.style.backdropFilter = '';
+                panel.style.border = '';
+                panel.style.left = '';
+                panel.style.top = '';
+                if (statusEl) statusEl.textContent = 'স্ট্যান্ডার্ড মোড';
+                if (toggleText) toggleText.textContent = 'মিনি ওভারলে';
+                if (toggleIcon) {
+                    toggleIcon.className = 'fa-solid fa-down-left-and-up-right-to-center text-[10px] text-[#b8f25b]';
+                }
+                if (settingsFloatBtn) settingsFloatBtn.textContent = 'চালু করুন';
+            }
+        }
+
+        function toggleFloatingCalculator(e) {
+            if (e) e.stopPropagation();
+            isFloatingCalc = !isFloatingCalc;
+            syncFloatingUi();
+        }
+
+        function openBrowserPipWindow(e) {
+            if (e) e.stopPropagation();
+            const statusEl = document.getElementById('float-mode-status');
+            try {
+                if ('documentPictureInPicture' in window && window.documentPictureInPicture?.requestWindow) {
+                    window.documentPictureInPicture.requestWindow({ width: 360, height: 540 }).then(pipWin => {
+                        const panel = document.getElementById('main-calc-panel');
+                        if (!panel) return;
+                        Array.from(document.styleSheets).forEach(sheet => {
+                            try {
+                                if (sheet.href) {
+                                    const link = pipWin.document.createElement('link');
+                                    link.rel = 'stylesheet';
+                                    link.href = sheet.href;
+                                    pipWin.document.head.appendChild(link);
+                                }
+                            } catch (_) {}
+                        });
+                        const styleTag = document.createElement('style');
+                        styleTag.textContent = document.querySelector('style')?.textContent || '';
+                        pipWin.document.head.appendChild(styleTag);
+                        pipWin.document.body.className = 'p-3';
+                        pipWin.document.body.appendChild(panel);
+                        pipWin.addEventListener('pagehide', () => {
+                            document.querySelector('main')?.prepend(panel);
+                            syncFloatingUi();
+                        });
+                    }).catch(() => {
+                        isFloatingCalc = true;
+                        syncFloatingUi();
+                    });
+                    return;
+                }
+            } catch (_) {}
+
+            try {
+                const popWin = window.open('', 'uperCalcMiniWindow', 'width=380,height=560,resizable=yes,scrollbars=yes');
+                if (popWin) {
+                    const panel = document.getElementById('main-calc-panel');
+                    if (panel) {
+                        popWin.document.open();
+                        popWin.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>uperCalc Mini</title><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>${document.querySelector('style')?.textContent || ''}</style></head><body class="p-3">${panel.outerHTML}</body></html>`);
+                        popWin.document.close();
+                    }
+                    return;
+                }
+            } catch (_) {}
+
+            isFloatingCalc = true;
+            syncFloatingUi();
+            if (statusEl) statusEl.textContent = 'ভাসমান ওভারলে সক্রিয় (টেনে সরান)';
+        }
+
+        function initFloatingDrag() {
+            const handle = document.getElementById('calc-floating-bar');
+            const panel = document.getElementById('main-calc-panel');
+            if (!handle || !panel) return;
+
+            const startDrag = (clientX, clientY, target) => {
+                if (!isFloatingCalc) return;
+                if (target && target.closest('button')) return;
+                isDraggingCalc = true;
+                const rect = panel.getBoundingClientRect();
+                dragOffset.x = clientX - rect.left;
+                dragOffset.y = clientY - rect.top;
+            };
+
+            handle.addEventListener('mousedown', (e) => {
+                startDrag(e.clientX, e.clientY, e.target);
+            });
+
+            handle.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+                }
+            }, { passive: true });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDraggingCalc || !isFloatingCalc) return;
+                floatPos.x = e.clientX - dragOffset.x;
+                floatPos.y = e.clientY - dragOffset.y;
+                applyFloatingPosition();
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!isDraggingCalc || !isFloatingCalc || !e.touches.length) return;
+                floatPos.x = e.touches[0].clientX - dragOffset.x;
+                floatPos.y = e.touches[0].clientY - dragOffset.y;
+                applyFloatingPosition();
+            }, { passive: true });
+
+            const stopDrag = () => {
+                isDraggingCalc = false;
+            };
+
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+            window.addEventListener('resize', () => {
+                if (isFloatingCalc) applyFloatingPosition();
+            });
+        }
+
+        const FEATURES_80 = [
+            { id: 1, name: "যোগ (Addition)", cat: "মৌলিক গণিত", label: "সংখ্যাগুলো লিখুন (কমা দিয়ে)", placeholder: "120, 450, 330", sample: "120, 450, 330", hint: "একাধিক সংখ্যা কমা দিয়ে লিখে মোট যোগফল বের করুন।" },
+            { id: 2, name: "বিয়োগ (Subtraction)", cat: "মৌলিক গণিত", label: "প্রথম সংখ্যা থেকে বাকিগুলো বিয়োগ করুন", placeholder: "1500, 320, 180", sample: "1500, 320, 180", hint: "কমা দিয়ে সংখ্যা লিখলে প্রথমটি থেকে পরেরগুলো ক্রমান্বয়ে বিয়োগ হবে।" },
+            { id: 3, name: "গুণ (Multiplication)", cat: "মৌলিক গণিত", label: "সংখ্যাগুলো লিখুন (কমা দিয়ে)", placeholder: "12, 15, 4", sample: "12, 15, 4", hint: "সব সংখ্যার গুণফল নির্ণয় করুন।" },
+            { id: 4, name: "ভাগ (Division)", cat: "মৌলিক গণিত", label: "ভাজ্য, ভাজক লিখুন", placeholder: "144, 12", sample: "144, 12", hint: "প্রথম সংখ্যাকে দ্বিতীয় সংখ্যা দিয়ে ভাগ করুন।" },
+            { id: 5, name: "ভাগশেষ (Remainder)", cat: "মৌলিক গণিত", label: "ভাজ্য, ভাজক লিখুন", placeholder: "29, 5", sample: "29, 5", hint: "ভাগ করার পর অবশিষ্ট ভাগশেষ (Modulo) নির্ণয় করুন।" },
+            { id: 6, name: "ঘাত (Exponentiation)", cat: "মৌলিক গণিত", label: "ভিত্তি, ঘাত লিখুন", placeholder: "2, 10", sample: "2, 10", hint: "যেমন: 2, 10 দিলে 2^10 = 1024 হিসাব হবে।" },
+            { id: 7, name: "বর্গমূল (Square Root)", cat: "মৌলিক গণিত", label: "সংখ্যা লিখুন", placeholder: "256", sample: "256", hint: "যেকোনো ধনাত্মক সংখ্যার বর্গমূল বের করুন।" },
+            { id: 8, name: "ঘনমূল (Cube Root)", cat: "মৌলিক গণিত", label: "সংখ্যা লিখুন", placeholder: "1728", sample: "1728", hint: "যেকোনো সংখ্যার ঘনমূল নির্ণয় করুন।" },
+            { id: 9, name: "শতকরা (Percentage)", cat: "পাটিগণিত", label: "অংশ, মোট লিখুন", placeholder: "45, 200", sample: "45, 200", hint: "৪৫ হলো ২০০-এর কত শতাংশ তা বের করুন।" },
+            { id: 10, name: "অনুপাত (Ratio)", cat: "পাটিগণিত", label: "দুটি সংখ্যা লিখুন", placeholder: "24, 36", sample: "24, 36", hint: "গসাগু (GCD) দিয়ে সরলীকৃত অনুপাত বের করুন।" },
+            { id: 11, name: "সমানুপাত (Proportion)", cat: "পাটিগণিত", label: "a, b, c লিখুন (অজানা x নির্ণয়)", placeholder: "2, 5, 10", sample: "2, 5, 10", hint: "a : b :: c : x হলে x = (b × c) / a নির্ণয় করুন।" },
+            { id: 12, name: "গড় (Average)", cat: "পাটিগণিত", label: "সংখ্যাগুলো লিখুন (কমা দিয়ে)", placeholder: "10, 20, 30, 40, 50", sample: "10, 20, 30, 40, 50", hint: "সব সংখ্যার গড় মান নির্ণয় করুন।" },
+            { id: 13, name: "ভগ্নাংশ (Fraction)", cat: "পাটিগণিত", label: "লব, হর লিখুন", placeholder: "18, 24", sample: "18, 24", hint: "ভগ্নাংশকে লঘিষ্ঠ আকার ও দশমিকে রূপান্তর করুন।" },
+            { id: 14, name: "দশমিক (Decimal)", cat: "পাটিগণিত", label: "দশমিক সংখ্যাগুলো লিখুন", placeholder: "12.75, 8.5, 3.25", sample: "12.75, 8.5, 3.25", hint: "দশমিক সংখ্যার যোগফল ও গড় নির্ণয় করুন।" },
+            { id: 15, name: "লগারিদম (Logarithm)", cat: "বীজগণিত ও বিশ্লেষণ", label: "সংখ্যা, ভিত্তি (ঐচ্ছিক, ডিফল্ট 10)", placeholder: "1000, 10", sample: "1000, 10", hint: "log_b(x) নির্ণয় করুন।" },
+            { id: 16, name: "পরম মান (Absolute Value)", cat: "মৌলিক গণিত", label: "সংখ্যা লিখুন", placeholder: "-87.5", sample: "-87.5", hint: "|x| পরম মান নির্ণয় করুন।" },
+            { id: 17, name: "ফ্যাক্টোরিয়াল (Factorial)", cat: "বীজগণিত ও বিশ্লেষণ", label: "অঋণাত্মক পূর্ণসংখ্যা লিখুন", placeholder: "6", sample: "6", hint: "n! (যেমন 6! = 720) নির্ণয় করুন।" },
+            { id: 18, name: "বৈজ্ঞানিক নোটেশন (Scientific Notation)", cat: "বিজ্ঞান ও প্রকৌশল", label: "সংখ্যা লিখুন", placeholder: "4500000", sample: "4500000", hint: "a × 10^n আকারে রূপান্তর করুন।" },
+            { id: 19, name: "বীজগণিত (Algebra)", cat: "বীজগণিত", label: "দ্বিঘাত সমীকরণের সহগ a, b, c লিখুন", placeholder: "1, -5, 6", sample: "1, -5, 6", hint: "ax² + bx + c = 0 সমীকরণের মূল নির্ণয় করুন।" },
+            { id: 20, name: "জ্যামিতি (Geometry)", cat: "জ্যামিতি", label: "বৃত্তের ব্যাসার্ধ r লিখুন", placeholder: "7", sample: "7", hint: "ব্যাসার্ধ থেকে ক্ষেত্রফল (πr²) ও পরিধি (2πr) বের করুন।" },
+            { id: 21, name: "ত্রিকোণমিতি (Trigonometry)", cat: "ত্রিকোণমিতি", label: "কোণের মান লিখুন", placeholder: "60", sample: "60", hint: "বর্তমান DEG/RAD মোড অনুযায়ী sin, cos, tan বের করুন।" },
+            { id: 22, name: "পরিসংখ্যান (Statistics)", cat: "পরিসংখ্যান", label: "উপাত্তগুলো কমা দিয়ে লিখুন", placeholder: "12, 15, 18, 15, 22, 10", sample: "12, 15, 18, 15, 22, 10", hint: "গড়, প্রচুরক ও বিস্তার নির্ণয় করুন।" },
+            { id: 23, name: "ক্যালকুলাস (Calculus)", cat: "ক্যালকুলাস", label: "পাওয়ার ফাংশন সহগ a, ঘাত n, x লিখুন", placeholder: "3, 4, 2", sample: "3, 4, 2", hint: "f(x)=ax^n এর ডেরিভেটিভ ও ইন্টিগ্রাল মান x বিন্দুতে নির্ণয় করুন।" },
+            { id: 24, name: "সম্ভাবনা (Probability)", cat: "সম্ভাবনা", label: "অনুকূল ঘটনা, মোট ঘটনা লিখুন", placeholder: "3, 10", sample: "3, 10", hint: "P(E) = অনুকূল / মোট নির্ণয় করুন।" },
+            { id: 25, name: "আর্থিক গণিত (Financial Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "মূলধন, বার্ষিক হার %, বছর লিখুন", placeholder: "50000, 8, 3", sample: "50000, 8, 3", hint: "চক্রবৃদ্ধি মুনাফা ও মোট সুদাসল বের করুন।" },
+            { id: 26, name: "ব্যবসায়িক গণিত (Business Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "ক্রয়মূল্য, বিক্রয়মূল্য লিখুন", placeholder: "800, 960", sample: "800, 960", hint: "লাভ/ক্ষতির পরিমাণ ও শতকরা হার বের করুন।" },
+            { id: 27, name: "বাণিজ্যিক গণিত (Commercial Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "ধার্যমূল্য, ছাড় % লিখুন", placeholder: "2500, 15", sample: "2500, 15", hint: "ছাড়ের পরিমাণ ও নিট মূল্য নির্ণয় করুন।" },
+            { id: 28, name: "কম্পিউটার গণিত (Computational Mathematics)", cat: "কম্পিউটেশনাল", label: "দশমিক পূর্ণসংখ্যা লিখুন", placeholder: "42", sample: "42", hint: "বাইনারি, অক্টাল ও হেক্সাডেসিমেল রূপান্তর দেখুন।" },
+            { id: 29, name: "ক্রিপ্টোগ্রাফিক গণিত (Cryptographic Mathematics)", cat: "কম্পিউটেশনাল", label: "ভিত্তি, ঘাত, মডুলাস লিখুন", placeholder: "7, 3, 11", sample: "7, 3, 11", hint: "মডুলার এক্সপোনেনশিয়েশন (a^b mod m) নির্ণয় করুন।" },
+            { id: 30, name: "ম্যাট্রিক্স গণিত (Matrix Mathematics)", cat: "বীজগণিত", label: "2x2 ম্যাট্রিক্সের উপাদান a, b, c, d লিখুন", placeholder: "4, 2, 1, 3", sample: "4, 2, 1, 3", hint: "নির্ণায়ক (ad - bc) ও ট্রেস (a + d) বের করুন।" },
+            { id: 31, name: "সংখ্যাতত্ত্ব (Number Theory)", cat: "উচ্চতর গণিত", label: "দুটি ধনাত্মক পূর্ণসংখ্যা লিখুন", placeholder: "48, 18", sample: "48, 18", hint: "গসাগু (GCD) ও লসাগু (LCM) নির্ণয় করুন।" },
+            { id: 32, name: "বিচ্ছিন্ন গণিত (Discrete Mathematics)", cat: "উচ্চতর গণিত", label: "n, r লিখুন (nCr ও nPr)", placeholder: "5, 2", sample: "5, 2", hint: "সমাবেশ (Combination) ও বিন্যাস (Permutation) বের করুন।" },
+            { id: 33, name: "ভেক্টর গণিত (Vector Mathematics)", cat: "ভেক্টর ও জ্যামিতি", label: "ভেক্টর উপাদান x, y, z লিখুন", placeholder: "3, 4, 12", sample: "3, 4, 12", hint: "ভেক্টরের মান |v| = √(x²+y²+z²) নির্ণয় করুন।" },
+            { id: 34, name: "অপারেশনস রিসার্চ (Operations Research)", cat: "অপ্টিমাইজেশন", label: "চাহিদা D, অর্ডার খরচ S, সংরক্ষণ খরচ H", placeholder: "1200, 100, 2", sample: "1200, 100, 2", hint: "EOQ = √(2DS/H) ইকোনমিক অর্ডার কোয়ান্টিটি নির্ণয় করুন।" },
+            { id: 35, name: "সেট তত্ত্ব (Set Theory)", cat: "উচ্চতর গণিত", label: "n(A), n(B), n(A∩B) লিখুন", placeholder: "25, 18, 7", sample: "25, 18, 7", hint: "n(A∪B) = n(A) + n(B) - n(A∩B) নির্ণয় করুন।" },
+            { id: 36, name: "যুক্তিবিদ্যার গণিত (Mathematical Logic)", cat: "কম্পিউটেশনাল", label: "দুটি বুলিয়ান মান (0 বা 1) লিখুন", placeholder: "1, 0", sample: "1, 0", hint: "AND, OR, XOR লজিক্যাল ফলাফল দেখুন।" },
+            { id: 37, name: "রৈখিক বীজগণিত (Linear Algebra)", cat: "বীজগণিত", label: "ডট প্রোডাক্টের জন্য x1, y1, x2, y2 লিখুন", placeholder: "2, 5, 4, 3", sample: "2, 5, 4, 3", hint: "দুটি দ্বিমাত্রিক ভেক্টরের ডট গুণফল নির্ণয় করুন।" },
+            { id: 38, name: "বিমূর্ত বীজগণিত (Abstract Algebra)", cat: "বীজগণিত", label: "মডুলাস n ও উপাদান a লিখুন", placeholder: "12, 5", sample: "12, 5", hint: "Z_n গ্রুপে a-এর অ্যাডিটিভ ইনভার্স নির্ণয় করুন।" },
+            { id: 39, name: "ডিফারেনশিয়াল ক্যালকুলাস (Differential Calculus)", cat: "ক্যালকুলাস", label: "f(x)=ax^n এর জন্য a, n, x লিখুন", placeholder: "5, 3, 2", sample: "5, 3, 2", hint: "f'(x) = a·n·x^(n-1) নির্ণয় করুন।" },
+            { id: 40, name: "ইন্টিগ্রাল ক্যালকুলাস (Integral Calculus)", cat: "ক্যালকুলাস", label: "∫x^n dx এর জন্য n, নিম্নসীমা, ঊর্ধ্বসীমা", placeholder: "2, 0, 3", sample: "2, 0, 3", hint: "নির্দিষ্ট ইন্টিগ্রালের মান নির্ণয় করুন।" },
+            { id: 41, name: "ডিফারেনশিয়াল সমীকরণ (Differential Equations)", cat: "ক্যালকুলাস", label: "dy/dt = ky এর জন্য y0, k, t লিখুন", placeholder: "100, 0.05, 10", sample: "100, 0.05, 10", hint: "এক্সপোনেনশিয়াল বৃদ্ধি/ক্ষয় সমাধান y(t) নির্ণয় করুন।" },
+            { id: 42, name: "সীমা নির্ণয় (Limits)", cat: "ক্যালকুলাস", label: "lim_{x→a} (x² - a²)/(x - a) এর জন্য a", placeholder: "4", sample: "4", hint: "সীমার মান 2a নির্ণয় করুন।" },
+            { id: 43, name: "ধারার গণিত (Sequences)", cat: "ধারা ও শ্রেণি", label: "প্রথম পদ a, সাধারণ অন্তর d, পদসংখ্যা n", placeholder: "3, 4, 10", sample: "3, 4, 10", hint: "সমান্তর ধারার n-তম পদ নির্ণয় করুন।" },
+            { id: 44, name: "শ্রেণির গণিত (Series)", cat: "ধারা ও শ্রেণি", label: "প্রথম পদ a, সাধারণ অন্তর d, পদসংখ্যা n", placeholder: "3, 4, 10", sample: "3, 4, 10", hint: "সমান্তর শ্রেণির প্রথম n পদের সমষ্টি নির্ণয় করুন।" },
+            { id: 45, name: "দ্বিপদী উপপাদ্য (Binomial Theorem)", cat: "বীজগণিত", label: "(1 + x)^n এর জন্য x, n লিখুন", placeholder: "0.1, 4", sample: "0.1, 4", hint: "দ্বিপদী বিস্তৃতির মান নির্ণয় করুন।" },
+            { id: 46, name: "স্থানাঙ্ক জ্যামিতি (Coordinate Geometry)", cat: "জ্যামিতি", label: "দুটি বিন্দু (x1, y1, x2, y2) লিখুন", placeholder: "1, 2, 4, 6", sample: "1, 2, 4, 6", hint: "দুই বিন্দুর মধ্যবর্তী দূরত্ব নির্ণয় করুন।" },
+            { id: 47, name: "বিশ্লেষণাত্মক জ্যামিতি (Analytical Geometry)", cat: "জ্যামিতি", label: "রেখার ঢাল m ও y-ছেদক c লিখুন", placeholder: "2.5, -3", sample: "2.5, -3", hint: "y = mx + c সমীকরণের বৈশিষ্ট্য দেখুন।" },
+            { id: 48, name: "ত্রিমাত্রিক জ্যামিতি (Solid Geometry)", cat: "জ্যামিতি", label: "গোলকের ব্যাসার্ধ r লিখুন", placeholder: "6", sample: "6", hint: "আয়তন (4/3 πr³) ও পৃষ্ঠতলের ক্ষেত্রফল (4πr²) বের করুন।" },
+            { id: 49, name: "সমতল জ্যামিতি (Plane Geometry)", cat: "জ্যামিতি", label: "আয়তক্ষেত্রের দৈর্ঘ্য ও প্রস্থ লিখুন", placeholder: "14, 8", sample: "14, 8", hint: "ক্ষেত্রফল ও পরিসীমা নির্ণয় করুন।" },
+            { id: 50, name: "গোলীয় জ্যামিতি (Spherical Geometry)", cat: "জ্যামিতি", label: "গোলকের ব্যাসার্ধ R ও কেন্দ্রীয় কোণ θ (ডিগ্রি)", placeholder: "6371, 10", sample: "6371, 10", hint: "বৃত্তচাপ দূরত্ব s = R·θ_rad নির্ণয় করুন।" },
+            { id: 51, name: "ইউক্লিডীয় জ্যামিতি (Euclidean Geometry)", cat: "জ্যামিতি", label: "সমকোণী ত্রিভুজের লম্ব ও ভূমি লিখুন", placeholder: "6, 8", sample: "6, 8", hint: "পীথাগোরাসের উপপাদ্য অনুযায়ী অতিভুজ বের করুন।" },
+            { id: 52, name: "নন-ইউক্লিডীয় জ্যামিতি (Non-Euclidean Geometry)", cat: "জ্যামিতি", label: "বক্রতা K ও ত্রিভুজের কোণের যোগফল (ডিগ্রি)", placeholder: "0.02, 195", sample: "0.02, 195", hint: "গোলাকার অতিরিক্ত (Spherical Excess) নির্ণয় করুন।" },
+            { id: 53, name: "ভেক্টর ক্যালকুলাস (Vector Calculus)", cat: "ভেক্টর ও জ্যামিতি", label: "ডাইভারজেন্সের জন্য ∂Fx/∂x, ∂Fy/∂y, ∂Fz/∂z", placeholder: "2, 3, -1", sample: "2, 3, -1", hint: "∇·F ডাইভারজেন্স নির্ণয় করুন।" },
+            { id: 54, name: "টেনসর ক্যালকুলাস (Tensor Calculus)", cat: "উচ্চতর গণিত", label: "র‍্যাংক r, মাত্রা d লিখুন", placeholder: "2, 4", sample: "2, 4", hint: "টেনসরের মোট উপাদান সংখ্যা d^r বের করুন।" },
+            { id: 55, name: "জটিল সংখ্যার গণিত (Complex Number Mathematics)", cat: "বীজগণিত", label: "বাস্তব অংশ a, কাল্পনিক অংশ b লিখুন", placeholder: "3, 4", sample: "3, 4", hint: "z = a + bi এর মডুলাস |z| = √(a²+b²) নির্ণয় করুন।" },
+            { id: 56, name: "সংখ্যাগত বিশ্লেষণ (Numerical Analysis)", cat: "কম্পিউটেশনাল", label: "x0, x1 মান লিখুন (মধ্যবিন্দু ও ব্যবধান)", placeholder: "1.5, 2.5", sample: "1.5, 2.5", hint: "ব্যবধানের দৈর্ঘ্য ও মধ্যবিন্দু নির্ণয় করুন।" },
+            { id: 57, name: "সংখ্যাগত পদ্ধতি (Numerical Methods)", cat: "কম্পিউটেশনাল", label: "x_n, f(x_n), f'(x_n) লিখুন", placeholder: "2, 1, 4", sample: "2, 1, 4", hint: "নিউটন-র‍্যাফসন পরবর্তী মান x_{n+1} = x_n - f/f' নির্ণয় করুন।" },
+            { id: 58, name: "সমন্বয় গণিত (Combinatorics)", cat: "উচ্চতর গণিত", label: "n, r লিখুন (সমাবেশ nCr)", placeholder: "8, 3", sample: "8, 3", hint: "n! / (r!(n-r)!) সমন্বয় মান নির্ণয় করুন।" },
+            { id: 59, name: "গ্রাফ তত্ত্ব (Graph Theory)", cat: "কম্পিউটেশনাল", label: "শীর্ষবিন্দু V, প্রান্ত E লিখুন", placeholder: "6, 9", sample: "6, 9", hint: "অয়লার বৈশিষ্ট্য (V - E) ও গড় ডিগ্রি (2E/V) বের করুন।" },
+            { id: 60, name: "গেম তত্ত্ব (Game Theory)", cat: "অপ্টিমাইজেশন", label: "পে-অফ মান a, b, c, d লিখুন", placeholder: "5, 2, 3, 6", sample: "5, 2, 3, 6", hint: "সারি সর্বনিম্ন ও কলাম সর্বোচ্চ মান বিশ্লেষণ করুন।" },
+            { id: 61, name: "সিদ্ধান্ত তত্ত্ব (Decision Theory)", cat: "অপ্টিমাইজেশন", label: "সম্ভাবনা p, ফল লাভ/ক্ষতি v1, v2 লিখুন", placeholder: "0.6, 500, -200", sample: "0.6, 500, -200", hint: "প্রত্যাশিত মান EMV = p·v1 + (1-p)·v2 নির্ণয় করুন।" },
+            { id: 62, name: "অপ্টিমাইজেশন গণিত (Optimization Mathematics)", cat: "অপ্টিমাইজেশন", label: "লাভ/উপাদান প্রতি একক c, একক সংখ্যা x লিখুন", placeholder: "45, 24", sample: "45, 24", hint: "মোট অপ্টিমাল মান c × x নির্ণয় করুন।" },
+            { id: 63, name: "ফ্র্যাক্টাল গণিত (Fractal Mathematics)", cat: "উচ্চতর গণিত", label: "স্কেলিং ফ্যাক্টর N, ঘাত r লিখুন", placeholder: "4, 3", sample: "4, 3", hint: "ফ্র্যাক্টাল মাত্রা D = log(N)/log(r) নির্ণয় করুন।" },
+            { id: 64, name: "কেয়স তত্ত্ব (Chaos Theory)", cat: "উচ্চতর গণিত", label: "বৃদ্ধি হার r, বর্তমান মান x লিখুন", placeholder: "3.2, 0.4", sample: "3.2, 0.4", hint: "লজিস্টিক ম্যাপ x_{n+1} = r·x·(1-x) নির্ণয় করুন।" },
+            { id: 65, name: "টপোলজি (Topology)", cat: "উচ্চতর গণিত", label: "শীর্ষবিন্দু V, প্রান্ত E, তল F লিখুন", placeholder: "8, 12, 6", sample: "8, 12, 6", hint: "অয়লার বৈশিষ্ট্য χ = V - E + F বের করুন।" },
+            { id: 66, name: "অবাস্তব সংখ্যা গণিত (Imaginary Number Mathematics)", cat: "বীজগণিত", label: "কাল্পনিক সহগ b, i-এর ঘাত k লিখুন", placeholder: "5, 3", sample: "5, 3", hint: "i^k এর মান ও b·i^k নির্ণয় করুন।" },
+            { id: 67, name: "পদার্থবিজ্ঞানের গণিত (Mathematical Physics)", cat: "বিজ্ঞান ও প্রকৌশল", label: "ভর m (kg), বেগ v (m/s) লিখুন", placeholder: "10, 6", sample: "10, 6", hint: "গতিশক্তি KE = ½mv² (J) নির্ণয় করুন।" },
+            { id: 68, name: "প্রকৌশল গণিত (Engineering Mathematics)", cat: "বিজ্ঞান ও প্রকৌশল", label: "ভোল্টেজ V, রেজিস্ট্যান্স R লিখুন", placeholder: "220, 44", sample: "220, 44", hint: "ওহমের সূত্র অনুযায়ী কারেন্ট I = V/R ও ক্ষমতা P = VI নির্ণয় করুন।" },
+            { id: 69, name: "জ্যোতির্বিজ্ঞানের গণিত (Astronomical Mathematics)", cat: "বিজ্ঞান ও প্রকৌশল", label: "দূরত্ব (কিমি) ও বেগ (কিমি/সে) লিখুন", placeholder: "384400, 1.02", sample: "384400, 1.02", hint: "ভ্রমণ সময় (সেকেন্ড ও ঘণ্টা) নির্ণয় করুন।" },
+            { id: 70, name: "পরিসংখ্যানগত বিশ্লেষণ (Statistical Analysis)", cat: "পরিসংখ্যান", label: "উপাত্তগুলো কমা দিয়ে লিখুন", placeholder: "8, 12, 14, 16, 20", sample: "8, 12, 14, 16, 20", hint: "গড়, ভেদাঙ্ক ও আদর্শ বিচ্যুতি নির্ণয় করুন।" },
+            { id: 71, name: "সম্ভাবনা তত্ত্ব (Probability Theory)", cat: "সম্ভাবনা", label: "দুটি স্বাধীন ঘটনার সম্ভাবনা P(A), P(B) লিখুন", placeholder: "0.4, 0.5", sample: "0.4, 0.5", hint: "P(A ∩ B) ও P(A ∪ B) নির্ণয় করুন।" },
+            { id: 72, name: "বিনিয়োগ গণিত (Investment Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "বিনিয়োগ P, বার্ষিক রিটার্ন %, বছর লিখুন", placeholder: "100000, 12, 5", sample: "100000, 12, 5", hint: "ভবিষ্যৎ মূল্য FV = P(1 + r)^t নির্ণয় করুন।" },
+            { id: 73, name: "ব্যাংকিং গণিত (Banking Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "ঋণের পরিমাণ, বার্ষিক হার %, মাস সংখ্যা লিখুন", placeholder: "200000, 9, 24", sample: "200000, 9, 24", hint: "আনুমানিক মাসিক কিস্তি ও মোট সুদ দেখুন।" },
+            { id: 74, name: "বীমা গণিত (Insurance Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "বীমা দাবি সম্ভাবনা p, ক্ষতি পরিমাণ L লিখুন", placeholder: "0.02, 500000", sample: "0.02, 500000", hint: "বিশুদ্ধ প্রিমিয়াম p × L নির্ণয় করুন।" },
+            { id: 75, name: "কর গণিত (Taxation Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "মোট আয়, করের হার % লিখুন", placeholder: "650000, 10", sample: "650000, 10", hint: "করের পরিমাণ ও কর-পরবর্তী নিট আয় নির্ণয় করুন।" },
+            { id: 76, name: "হিসাববিজ্ঞান গণিত (Accounting Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "সম্পদ, দায় লিখুন", placeholder: "850000, 320000", sample: "850000, 320000", hint: "মালিকানা স্বত্ব (Equity = Assets - Liabilities) নির্ণয় করুন।" },
+            { id: 77, name: "অর্থনীতির গণিত (Economic Mathematics)", cat: "অর্থ ও বাণিজ্য", label: "স্থায়ী ব্যয় FC, একক পরিবর্তনশীল ব্যয় VC, একক সংখ্যা Q", placeholder: "15000, 30, 200", sample: "15000, 30, 200", hint: "মোট ব্যয় TC = FC + VC·Q নির্ণয় করুন।" },
+            { id: 78, name: "জনসংখ্যা গণিত (Demographic Mathematics)", cat: "পরিসংখ্যান", label: "প্রাথমিক জনসংখ্যা P0, বৃদ্ধির হার %, বছর t", placeholder: "10000, 2.5, 10", sample: "10000, 2.5, 10", hint: "আনুমানিক জনসংখ্যা P0(1 + r)^t নির্ণয় করুন।" },
+            { id: 79, name: "পরিবেশ গণিত (Environmental Mathematics)", cat: "বিজ্ঞান ও প্রকৌশল", label: "প্রাথমিক মান, ক্ষয়/পরিবর্তন হার %, ধাপ লিখুন", placeholder: "500, 8, 5", sample: "500, 8, 5", hint: "পরিবর্তিত মান ও অবশিষ্ট শতাংশ নির্ণয় করুন।" },
+            { id: 80, name: "জৈব গণিত (Mathematical Biology)", cat: "বিজ্ঞান ও প্রকৌশল", label: "প্রাথমিক কোষ সংখ্যা N0, দ্বিগুণ হওয়ার সংখ্যা k", placeholder: "100, 4", sample: "100, 4", hint: "চূড়ান্ত সংখ্যা N0 × 2^k নির্ণয় করুন।" }
+        ];
+
+        function toggleFeaturePicker(e) {
+            if (e) e.stopPropagation();
+            const panel = document.getElementById('all-80-picker-panel');
+            const chevron = document.getElementById('all-80-picker-chevron');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (chevron) {
+                chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+            if (willOpen) {
+                renderFeaturePickerList();
+                const searchBox = document.getElementById('picker-search-input');
+                if (searchBox) setTimeout(() => searchBox.focus(), 50);
+            }
+        }
+
+        function closeFeaturePicker() {
+            const panel = document.getElementById('all-80-picker-panel');
+            const chevron = document.getElementById('all-80-picker-chevron');
+            if (panel) panel.classList.add('hidden');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+
+        function renderFeaturePickerList() {
+            const listEl = document.getElementById('all-80-picker-list');
+            if (!listEl) return;
+            const q = (document.getElementById('picker-search-input')?.value || '').trim().toLowerCase();
+
+            const matches = FEATURES_80
+                .filter(f =>
+                    String(f.id).includes(q) ||
+                    f.name.toLowerCase().includes(q) ||
+                    f.cat.toLowerCase().includes(q)
+                )
+                .sort((a, b) => a.id - b.id);
+
+            listEl.innerHTML = matches.map(f => {
+                const isSelected = f.id === activeFeatureId;
+                return `
+                    <button type="button" onclick="selectFeatureFromPicker(${f.id})" class="picker-option-btn w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] flex items-center justify-between gap-2 border border-transparent cursor-pointer ${isSelected ? 'picker-option-active font-bold text-[#b8f25b]' : 'text-white/90'}">
+                        <span class="truncate">${f.id}. ${f.name}</span>
+                        <span class="text-[10px] text-white/65 shrink-0">[${f.cat}]</span>
+                    </button>
+                `;
+            }).join('') || `<div class="text-[11px] text-white/70 py-2 text-center">কোনো ফিচার পাওয়া যায়নি</div>`;
+        }
+
+        function selectFeatureFromPicker(id) {
+            selectFeatureById(id);
+            closeFeaturePicker();
+        }
+
+        function toggleMenuCategoriesView() {
+            const panel = document.getElementById('menu-categories-panel');
+            const chevron = document.getElementById('menu-cat-chevron');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            if (chevron) {
+                chevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+            if (willOpen) {
+                renderMenuCategories();
+            }
+        }
+
+        function renderMenuCategories() {
+            const chipsEl = document.getElementById('menu-category-chips');
+            const listEl = document.getElementById('menu-category-features');
+            if (!chipsEl || !listEl) return;
+
+            const categories = ["সব বিভাগ", ...Array.from(new Set(FEATURES_80.map(f => f.cat)))];
+
+            chipsEl.innerHTML = categories.map(cat => {
+                const active = cat === selectedMenuCategory;
+                return `
+                    <button type="button" onclick="selectMenuCategory('${cat.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold transition cursor-pointer ${active ? 'text-[#043a37] bg-[#98d483]' : 'text-white/85 bg-white/10 hover:bg-white/20'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            const filtered = selectedMenuCategory === "সব বিভাগ"
+                ? FEATURES_80
+                : FEATURES_80.filter(f => f.cat === selectedMenuCategory);
+
+            listEl.innerHTML = filtered.map(f => `
+                <button type="button" onclick="selectFeatureFromMenu(${f.id})" class="w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] flex items-center justify-between gap-2 hover:bg-white/15 transition cursor-pointer ${f.id === activeFeatureId ? 'bg-white/20 font-bold' : ''}">
+                    <span class="truncate">${f.id}. ${f.name}</span>
+                    <span class="text-[10px] text-[#98d483] shrink-0">[${f.cat}]</span>
+                </button>
+            `).join('');
+        }
+
+        function selectMenuCategory(cat) {
+            selectedMenuCategory = cat;
+            renderMenuCategories();
+        }
+
+        function renderMenuFeatures() {
+            const listEl = document.getElementById('menu-features-list');
+            const countEl = document.getElementById('menu-feature-count');
+            const query = (document.getElementById('menu-feature-search')?.value || '').trim().toLowerCase();
+
+            if (!listEl) return;
+            const filtered = FEATURES_80
+                .filter(f =>
+                    String(f.id).includes(query) ||
+                    f.name.toLowerCase().includes(query) ||
+                    f.cat.toLowerCase().includes(query)
+                )
+                .sort((a, b) => a.id - b.id);
+
+            if (countEl) countEl.textContent = `${filtered.length}টি`;
+
+            listEl.innerHTML = filtered.map(f => `
+                <button type="button" onclick="selectFeatureFromMenu(${f.id})" class="w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between hover:bg-white/15 transition cursor-pointer ${f.id === activeFeatureId ? 'bg-white/20 font-bold' : ''}">
+                    <span class="truncate pr-2">${f.id}. ${f.name}</span>
+                    <span class="text-[10px] text-white/65 shrink-0">${f.cat}</span>
+                </button>
+            `).join('') || `<div class="text-xs text-white/70 py-3 text-center">কোনো ফিচার পাওয়া যায়নি</div>`;
+        }
+
+        function selectFeatureFromMenu(id) {
+            selectFeatureById(id);
+            closeThreeDotMenu();
+        }
+
+        function selectFeatureById(id) {
+            const feature = FEATURES_80.find(f => f.id === id) || FEATURES_80[0];
+            activeFeatureId = feature.id;
+
+            const pickerLabel = document.getElementById('all-80-picker-label');
+            if (pickerLabel) {
+                pickerLabel.textContent = `${feature.id}. ${feature.name} — [${feature.cat}]`;
+            }
+            renderFeaturePickerList();
+
+            document.getElementById('feature-badge').textContent = `#${feature.id} • ${feature.cat}`;
+            document.getElementById('active-feature-title').textContent = feature.name;
+            document.getElementById('feature-input-label').textContent = feature.label;
+            const inputEl = document.getElementById('feature-input-box');
+            inputEl.placeholder = feature.placeholder;
+            inputEl.value = feature.sample;
+            document.getElementById('feature-helper-text').textContent = feature.hint;
+
+            runFeatureCalculation(false);
+        }
+
+        function loadSampleInput() {
+            const feature = FEATURES_80.find(f => f.id === activeFeatureId) || FEATURES_80[0];
+            document.getElementById('feature-input-box').value = feature.sample;
+            runFeatureCalculation(true);
+        }
+
+        function resetFeatureInput() {
+            document.getElementById('feature-input-box').value = '';
+            document.getElementById('feature-output-main').textContent = 'ইনপুট পরিষ্কার করা হয়েছে। নতুন মান লিখুন।';
+            document.getElementById('feature-output-steps').textContent = '';
+        }
+
+        function updateDisplay() {
+            document.getElementById('calc-display').textContent = currentDisplay;
+            document.getElementById('calc-expression').textContent = currentExpr;
+            document.getElementById('angle-mode-label').textContent = isDeg ? 'DEG' : 'RAD';
+            document.getElementById('deg-rad-btn').textContent = isDeg ? 'deg' : 'rad';
+        }
+
+        function appendVal(val) {
+            if (currentDisplay === '0' && /[0-9.]/.test(val)) {
+                currentDisplay = val;
+            } else {
+                currentDisplay = currentDisplay === 'Error' ? val : currentDisplay + val;
+            }
+            currentExpr = currentDisplay;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentExpr = '';
+            currentDisplay = '0';
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (currentDisplay.length <= 1 || currentDisplay === 'Error') {
+                currentDisplay = '0';
+            } else {
+                currentDisplay = currentDisplay.slice(0, -1);
+            }
+            currentExpr = currentDisplay;
+            updateDisplay();
+        }
+
+        function toggleAngleMode() {
+            isDeg = !isDeg;
+            updateDisplay();
+            const settingsBtn = document.getElementById('settings-angle-btn');
+            if (settingsBtn) settingsBtn.textContent = isDeg ? 'DEG' : 'RAD';
+        }
+
+        function applySciFunc(fn) {
+            try {
+                const num = parseFloat(currentDisplay);
+                if (isNaN(num)) throw new Error('Invalid');
+                const rad = isDeg ? (num * Math.PI) / 180 : num;
+                let res = 0;
+                if (fn === 'sin') res = Math.sin(rad);
+                if (fn === 'cos') res = Math.cos(rad);
+                if (fn === 'tan') res = Math.tan(rad);
+                const formatted = Number(res.toFixed(8)).toString();
+                currentExpr = `${fn}(${num}${isDeg ? '°' : ' rad'})`;
+                currentDisplay = formatted;
+                addHistory(currentExpr, formatted);
+                updateDisplay();
+            } catch {
+                currentDisplay = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function calculateResult() {
+            try {
+                const sanitized = currentDisplay.replace(/[^0-9+\-*/().]/g, '');
+                if (!sanitized) return;
+                const result = Function(`"use strict"; return (${sanitized})`)();
+                if (!isFinite(result)) throw new Error('Math Error');
+                const formatted = Number(result.toFixed(10)).toString();
+                addHistory(`${sanitized} =`, formatted);
+                currentExpr = `${sanitized} =`;
+                currentDisplay = formatted;
+                updateDisplay();
+            } catch {
+                currentDisplay = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function updateMemoryBadge() {
+            const badge = document.getElementById('memory-badge');
+            if (!badge) return;
+            if (hasMemory) {
+                badge.classList.remove('hidden');
+                badge.textContent = `M = ${memoryValue}`;
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function memClear() {
+            memoryValue = 0;
+            hasMemory = false;
+            updateMemoryBadge();
+        }
+
+        function memRecall() {
+            if (!hasMemory) return;
+            currentDisplay = String(memoryValue);
+            currentExpr = 'MR';
+            updateDisplay();
+        }
+
+        function memAdd() {
+            const val = parseFloat(currentDisplay);
+            if (!isNaN(val)) {
+                memoryValue += val;
+                hasMemory = true;
+                updateMemoryBadge();
+            }
+        }
+
+        function memSub() {
+            const val = parseFloat(currentDisplay);
+            if (!isNaN(val)) {
+                memoryValue -= val;
+                hasMemory = true;
+                updateMemoryBadge();
+            }
+        }
+
+        function memStore() {
+            const val = parseFloat(currentDisplay);
+            if (!isNaN(val)) {
+                memoryValue = val;
+                hasMemory = true;
+                updateMemoryBadge();
+            }
+        }
+
+        function parseNums(raw) {
+            return raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        function factorial(n) {
+            if (n < 0 || !Number.isInteger(n) || n > 170) return NaN;
+            let acc = 1;
+            for (let i = 2; i <= n; i++) acc *= i;
+            return acc;
+        }
+
+        function runFeatureCalculation(recordHistory = true) {
+            const raw = document.getElementById('feature-input-box').value.trim();
+            const mainOut = document.getElementById('feature-output-main');
+            const stepsOut = document.getElementById('feature-output-steps');
+            const nums = parseNums(raw);
+
+            let mainText = '';
+            let stepText = '';
+
+            try {
+                switch (activeFeatureId) {
+                    case 1: {
+                        const sum = nums.reduce((a, b) => a + b, 0);
+                        mainText = `মোট যোগফল = ${sum}`;
+                        stepText = `মোট সংখ্যা: ${nums.length}টি | ধাপ: ${nums.join(' + ')} = ${sum}`;
+                        break;
+                    }
+                    case 2: {
+                        if (nums.length < 2) throw new Error('অন্তত ২টি সংখ্যা দিন');
+                        const diff = nums.slice(1).reduce((a, b) => a - b, nums[0]);
+                        mainText = `বিয়োগফল = ${diff}`;
+                        stepText = `ধাপ: ${nums.join(' - ')} = ${diff}`;
+                        break;
+                    }
+                    case 3: {
+                        const prod = nums.reduce((a, b) => a * b, 1);
+                        mainText = `গুণফল = ${prod}`;
+                        stepText = `ধাপ: ${nums.join(' × ')} = ${prod}`;
+                        break;
+                    }
+                    case 4: {
+                        if (nums.length < 2 || nums[1] === 0) throw new Error('সঠিক ভাজ্য ও অশূন্য ভাজক দিন');
+                        const q = nums[0] / nums[1];
+                        mainText = `ভাগফল = ${Number(q.toFixed(8))}`;
+                        stepText = `${nums[0]} ÷ ${nums[1]} = ${q}`;
+                        break;
+                    }
+                    case 5: {
+                        if (nums.length < 2 || nums[1] === 0) throw new Error('ভাজ্য ও ভাজক দিন');
+                        const rem = nums[0] % nums[1];
+                        mainText = `ভাগশেষ = ${rem}`;
+                        stepText = `${nums[0]} mod ${nums[1]} = ${rem}`;
+                        break;
+                    }
+                    case 6: {
+                        if (nums.length < 2) throw new Error('ভিত্তি ও ঘাত দিন');
+                        const p = Math.pow(nums[0], nums[1]);
+                        mainText = `${nums[0]}^${nums[1]} = ${p}`;
+                        stepText = `ভিত্তি ${nums[0]} এর ${nums[1]} ঘাত = ${p}`;
+                        break;
+                    }
+                    case 7: {
+                        if (!nums.length || nums[0] < 0) throw new Error('অঋণাত্মক সংখ্যা দিন');
+                        const r = Math.sqrt(nums[0]);
+                        mainText = `√${nums[0]} = ${Number(r.toFixed(8))}`;
+                        stepText = `বর্গমূল নির্ণীত`;
+                        break;
+                    }
+                    case 8: {
+                        if (!nums.length) throw new Error('সংখ্যা দিন');
+                        const cr = Math.cbrt(nums[0]);
+                        mainText = `∛${nums[0]} = ${Number(cr.toFixed(8))}`;
+                        stepText = `ঘনমূল নির্ণীত`;
+                        break;
+                    }
+                    case 9: {
+                        if (nums.length < 2 || nums[1] === 0) throw new Error('অংশ ও মোট লিখুন');
+                        const pct = (nums[0] / nums[1]) * 100;
+                        mainText = `${Number(pct.toFixed(4))}%`;
+                        stepText = `(${nums[0]} ÷ ${nums[1]}) × 100 = ${pct}%`;
+                        break;
+                    }
+                    case 10: {
+                        if (nums.length < 2) throw new Error('দুটি সংখ্যা দিন');
+                        const g = gcd(nums[0], nums[1]);
+                        mainText = `সরলীকৃত অনুপাত = ${nums[0] / g} : ${nums[1] / g}`;
+                        stepText = `গসাগু (GCD) = ${g}`;
+                        break;
+                    }
+                    case 11: {
+                        if (nums.length < 3 || nums[0] === 0) throw new Error('a, b, c লিখুন');
+                        const x = (nums[1] * nums[2]) / nums[0];
+                        mainText = `অজানা মান x = ${Number(x.toFixed(6))}`;
+                        stepText = `${nums[0]} : ${nums[1]} :: ${nums[2]} : x ⇒ x = ${x}`;
+                        break;
+                    }
+                    case 12: {
+                        if (!nums.length) throw new Error('সংখ্যা দিন');
+                        const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+                        mainText = `গড় = ${Number(avg.toFixed(6))}`;
+                        stepText = `মোট ${nums.length}টি সংখ্যার গড়`;
+                        break;
+                    }
+                    case 13: {
+                        if (nums.length < 2 || nums[1] === 0) throw new Error('লব ও হর লিখুন');
+                        const g = gcd(nums[0], nums[1]);
+                        mainText = `লঘিষ্ঠ ভগ্নাংশ = ${nums[0] / g}/${nums[1] / g}`;
+                        stepText = `দশমিক মান = ${Number((nums[0] / nums[1]).toFixed(6))}`;
+                        break;
+                    }
+                    case 14: {
+                        const sum = nums.reduce((a, b) => a + b, 0);
+                        mainText = `দশমিক যোগফল = ${Number(sum.toFixed(6))}`;
+                        stepText = `গড় = ${nums.length ? Number((sum / nums.length).toFixed(6)) : 0}`;
+                        break;
+                    }
+                    case 15: {
+                        if (!nums.length || nums[0] <= 0) throw new Error('ধনাত্মক সংখ্যা দিন');
+                        const base = nums[1] && nums[1] > 0 ? nums[1] : 10;
+                        const logVal = Math.log(nums[0]) / Math.log(base);
+                        mainText = `log_${base}(${nums[0]}) = ${Number(logVal.toFixed(8))}`;
+                        stepText = `ভিত্তি ${base} অনুযায়ী লগারিদম`;
+                        break;
+                    }
+                    case 16: {
+                        if (!nums.length) throw new Error('সংখ্যা দিন');
+                        mainText = `|${nums[0]}| = ${Math.abs(nums[0])}`;
+                        stepText = `পরম মান সর্বদা অঋণাত্মক`;
+                        break;
+                    }
+                    case 17: {
+                        if (!nums.length) throw new Error('পূর্ণসংখ্যা দিন');
+                        const f = factorial(nums[0]);
+                        if (isNaN(f)) throw new Error('০ থেকে ১৭০ এর মধ্যে পূর্ণসংখ্যা দিন');
+                        mainText = `${nums[0]}! = ${f}`;
+                        stepText = `ফ্যাক্টোরিয়াল নির্ণীত`;
+                        break;
+                    }
+                    case 18: {
+                        if (!nums.length) throw new Error('সংখ্যা দিন');
+                        mainText = `বৈজ্ঞানিক রূপ: ${nums[0].toExponential(4)}`;
+                        stepText = `প্রমিত সংখ্যা: ${nums[0]}`;
+                        break;
+                    }
+                    case 19: {
+                        if (nums.length < 3 || nums[0] === 0) throw new Error('a, b, c সহগ দিন (a ≠ 0)');
+                        const [a, b, c] = nums;
+                        const d = b * b - 4 * a * c;
+                        if (d > 0) {
+                            const x1 = (-b + Math.sqrt(d)) / (2 * a);
+                            const x2 = (-b - Math.sqrt(d)) / (2 * a);
+                            mainText = `মূলদ্বয়: x₁ = ${Number(x1.toFixed(4))}, x₂ = ${Number(x2.toFixed(4))}`;
+                        } else if (d === 0) {
+                            mainText = `সমান মূল: x = ${-b / (2 * a)}`;
+                        } else {
+                            mainText = `জটিল মূল (নিশ্চায়ক Δ = ${d} < 0)`;
+                        }
+                        stepText = `নিশ্চায়ক Δ = b² - 4ac = ${d}`;
+                        break;
+                    }
+                    case 20: {
+                        if (!nums.length || nums[0] < 0) throw new Error('ব্যাসার্ধ r দিন');
+                        const r = nums[0];
+                        mainText = `ক্ষেত্রফল = ${Number((Math.PI * r * r).toFixed(4))}`;
+                        stepText = `পরিধি = ${Number((2 * Math.PI * r).toFixed(4))}`;
+                        break;
+                    }
+                    case 21: {
+                        if (!nums.length) throw new Error('কোণের মান দিন');
+                        const rad = isDeg ? (nums[0] * Math.PI) / 180 : nums[0];
+                        mainText = `sin=${Number(Math.sin(rad).toFixed(5))}, cos=${Number(Math.cos(rad).toFixed(5))}, tan=${Number(Math.tan(rad).toFixed(5))}`;
+                        stepText = `মোড: ${isDeg ? 'ডিগ্রি (DEG)' : 'রেডিয়ান (RAD)'}`;
+                        break;
+                    }
+                    case 22: {
+                        if (!nums.length) throw new Error('উপাত্ত দিন');
+                        const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+                        const range = Math.max(...nums) - Math.min(...nums);
+                        mainText = `গড় = ${Number(mean.toFixed(4))}, বিস্তার = ${range}`;
+                        stepText = `সর্বনিম্ন: ${Math.min(...nums)}, সর্বোচ্চ: ${Math.max(...nums)}`;
+                        break;
+                    }
+                    case 23: {
+                        if (nums.length < 3) throw new Error('a, n, x দিন');
+                        const [a, n, x] = nums;
+                        const deriv = a * n * Math.pow(x, n - 1);
+                        const integ = (a / (n + 1)) * Math.pow(x, n + 1);
+                        mainText = `ডেরিভেটিভ f'(${x}) = ${Number(deriv.toFixed(4))}`;
+                        stepText = `অনির্দিষ্ট ইন্টিগ্রাল: (${a}/${n + 1})x^${n + 1} + C | x বিন্দুতে মান = ${Number(integ.toFixed(4))}`;
+                        break;
+                    }
+                    case 24: {
+                        if (nums.length < 2 || nums[1] <= 0) throw new Error('অনুকূল ও মোট ঘটনা দিন');
+                        const prob = nums[0] / nums[1];
+                        mainText = `সম্ভাবনা P(E) = ${Number(prob.toFixed(4))} (${Number((prob * 100).toFixed(2))}%)`;
+                        stepText = `${nums[0]} / ${nums[1]}`;
+                        break;
+                    }
+                    case 25: {
+                        if (nums.length < 3) throw new Error('মূলধন, হার %, বছর দিন');
+                        const [p, r, t] = nums;
+                        const amount = p * Math.pow(1 + r / 100, t);
+                        mainText = `চক্রবৃদ্ধি মোট = ${Number(amount.toFixed(2))}`;
+                        stepText = `চক্রবৃদ্ধি মুনাফা = ${Number((amount - p).toFixed(2))}`;
+                        break;
+                    }
+                    case 26: {
+                        if (nums.length < 2 || nums[0] <= 0) throw new Error('ক্রয়মূল্য ও বিক্রয়মূল্য দিন');
+                        const [cp, sp] = nums;
+                        const diff = sp - cp;
+                        const pct = (Math.abs(diff) / cp) * 100;
+                        mainText = diff >= 0 ? `লাভ = ${diff} (${Number(pct.toFixed(2))}%)` : `ক্ষতি = ${Math.abs(diff)} (${Number(pct.toFixed(2))}%)`;
+                        stepText = `ক্রয়মূল্য: ${cp}, বিক্রয়মূল্য: ${sp}`;
+                        break;
+                    }
+                    case 27: {
+                        if (nums.length < 2) throw new Error('ধার্যমূল্য ও ছাড় % দিন');
+                        const [mp, disc] = nums;
+                        const dAmt = (mp * disc) / 100;
+                        mainText = `নিট মূল্য = ${Number((mp - dAmt).toFixed(2))}`;
+                        stepText = `ছাড়ের পরিমাণ = ${Number(dAmt.toFixed(2))}`;
+                        break;
+                    }
+                    case 28: {
+                        if (!nums.length) throw new Error('পূর্ণসংখ্যা দিন');
+                        const n = Math.trunc(nums[0]);
+                        mainText = `বাইনারি: ${n.toString(2)} | হেক্স: ${n.toString(16).toUpperCase()}`;
+                        stepText = `অক্টাল: ${n.toString(8)} | দশমিক: ${n}`;
+                        break;
+                    }
+                    case 29: {
+                        if (nums.length < 3 || nums[2] <= 0) throw new Error('ভিত্তি, ঘাত, মডুলাস দিন');
+                        let [base, exp, mod] = nums;
+                        base = Math.trunc(base); exp = Math.trunc(exp); mod = Math.trunc(mod);
+                        let res = 1;
+                        let b = ((base % mod) + mod) % mod;
+                        let e = exp;
+                        while (e > 0) {
+                            if (e % 2 === 1) res = (res * b) % mod;
+                            b = (b * b) % mod;
+                            e = Math.floor(e / 2);
+                        }
+                        mainText = `${base}^${exp} mod ${mod} = ${res}`;
+                        stepText = `মডুলার এক্সপোনেনশিয়েশন সম্পন্ন`;
+                        break;
+                    }
+                    case 30: {
+                        if (nums.length < 4) throw new Error('a, b, c, d দিন');
+                        const [a, b, c, d] = nums;
+                        const det = a * d - b * c;
+                        mainText = `নির্ণায়ক (det) = ${det}`;
+                        stepText = `ট্রেস (a + d) = ${a + d}`;
+                        break;
+                    }
+                    default: {
+                        if (!nums.length) throw new Error('সংখ্যা দিন');
+                        const sum = nums.reduce((a, b) => a + b, 0);
+                        const avg = sum / nums.length;
+                        const prod = nums.reduce((a, b) => a * b, 1);
+                        const maxVal = Math.max(...nums);
+                        const minVal = Math.min(...nums);
+                        const feat = FEATURES_80.find(f => f.id === activeFeatureId);
+                        mainText = `${feat ? feat.name : 'ফলাফল'} ⇒ গড়: ${Number(avg.toFixed(4))} | যোগফল: ${Number(sum.toFixed(4))}`;
+                        stepText = `ইনপুট [${nums.join(', ')}] | গুণফল: ${Number(prod.toFixed(4))} | সর্বনিম্ন: ${minVal}, সর্বোচ্চ: ${maxVal}`;
+                    }
+                }
+
+                mainOut.textContent = mainText;
+                stepsOut.textContent = stepText;
+
+                if (recordHistory) {
+                    addHistory(`${activeFeatureId}. ${raw}`, mainText);
+                }
+            } catch (err) {
+                mainOut.textContent = `ইনপুট ত্রুটি: ${err.message || 'সঠিক মান দিন'}`;
+                stepsOut.textContent = `উদাহরণ: ${FEATURES_80.find(f => f.id === activeFeatureId)?.sample || ''}`;
+            }
+        }
+
+        function copyFeatureResult() {
+            const text = document.getElementById('feature-output-main').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const toast = document.getElementById('copy-toast');
+            if (toast) {
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 1800);
+            }
+        }
+
+        function addHistory(label, result) {
+            historyItems.unshift({ label, result });
+            if (historyItems.length > 20) historyItems.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const badgeEl = document.getElementById('history-count-badge');
+            if (badgeEl) badgeEl.textContent = `${historyItems.length}টি`;
+            if (!listEl) return;
+
+            if (!historyItems.length) {
+                listEl.innerHTML = `<div class="text-white/70 py-2">এখনো কোনো হিসাব সংরক্ষিত নেই।</div>`;
+                return;
+            }
+
+            listEl.innerHTML = historyItems.map(item => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl" style="background: rgba(4, 58, 55, 0.36); border: 1px solid rgba(255,255,255,0.14);">
+                    <span class="text-white/80 truncate">${item.label}</span>
+                    <span class="font-bold text-[#f0f9f1] shrink-0">${item.result}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            historyItems = [];
+            renderHistory();
+        }
+
+        function toggleThreeDotMenu(e) {
+            if (e) e.stopPropagation();
+            closeInfoPopup();
+            closeFeaturePicker();
+            const dd = document.getElementById('ict-dropdown');
+            if (dd) {
+                dd.classList.toggle('hidden');
+                if (!dd.classList.contains('hidden')) {
+                    renderMenuFeatures();
+                }
+            }
+        }
+
+        function closeThreeDotMenu() {
+            const dd = document.getElementById('ict-dropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function toggleInfoPopup(e) {
+            if (e) e.stopPropagation();
+            closeThreeDotMenu();
+            closeFeaturePicker();
+            const popup = document.getElementById('question-info-popup');
+            if (popup) popup.classList.toggle('hidden');
+        }
+
+        function closeInfoPopup() {
+            const popup = document.getElementById('question-info-popup');
+            if (popup) popup.classList.add('hidden');
+        }
+
+        function openIctInDashboard() {
+            closeThreeDotMenu();
+            closeGuitarOverlay();
+            closeSettingsModal();
+            selectFeatureById(28);
+            const featureSection = document.getElementById('feature-input-box');
+            if (featureSection) {
+                featureSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                featureSection.focus();
+            }
+        }
+
+        function openGuitarOverlay() {
+            closeThreeDotMenu();
+            closeSettingsModal();
+            const overlay = document.getElementById('guitar-overlay-page');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.style.display = 'flex';
+                overlay.scrollTop = 0;
+            }
+        }
+
+        function closeGuitarOverlay() {
+            const overlay = document.getElementById('guitar-overlay-page');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.style.display = '';
+            }
+        }
+
+        function playGuitarNote(note, freq) {
+            const statusBox = document.getElementById('guitar-status-box');
+            if (statusBox) {
+                statusBox.innerHTML = `<strong class="text-[#98d483]">${note}</strong> নির্বাচিত হয়েছে — কম্পাঙ্ক: <strong>${freq} Hz</strong> | ১ম ফ্রেট নোট: <strong>${(freq * Math.pow(2, 1 / 12)).toFixed(2)} Hz</strong>, ১২তম ফ্রেট (অক্টেভ): <strong>${(freq * 2).toFixed(2)} Hz</strong>।`;
+            }
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.9);
+                }
+            } catch (e) {}
+        }
+
+        function openSettingsModal() {
+            closeThreeDotMenu();
+            closeGuitarOverlay();
+            const modal = document.getElementById('settings-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                const settingsBtn = document.getElementById('settings-angle-btn');
+                if (settingsBtn) settingsBtn.textContent = isDeg ? 'DEG' : 'RAD';
+            }
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = '';
+            }
+        }
+
+        const SUPPORT_EMAIL = 'booeb.com@gmail.com';
+        const SUPPORT_WHATSAPP = '8801847665321';
+
+        function buildFeedbackMessage() {
+            const input = document.getElementById('feedback-input');
+            const msg = input ? input.value.trim() : '';
+            if (!msg) return '';
+            const feat = FEATURES_80.find(f => f.id === activeFeatureId);
+            return `uperCalc মতামত ও পরামর্শ:\n${msg}\n\nবর্তমান ফিচার: #${activeFeatureId} (${feat ? feat.name : ''})`;
+        }
+
+        function triggerInternalLink(url, labelText, rawMsg) {
+            const status = document.getElementById('feedback-status');
+            if (!status) return;
+
+            const safeUrl = url.replace(/"/g, '&quot;');
+            status.innerHTML = `
+                <div>${labelText}: <span class="text-[#b8f25b]">"${rawMsg}"</span></div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg text-xs font-bold text-[#043a37] bg-[#98d483] hover:brightness-105 transition">
+                        এখনই খুলুন
+                    </a>
+                    <span class="text-[11px] text-white/75">ইমেইল: ${SUPPORT_EMAIL} | WhatsApp: 01847665321</span>
+                </div>
+            `;
+            status.classList.remove('hidden');
+
+            try {
+                const a = document.createElement('a');
+                a.href = url;
+                if (url.startsWith('http')) {
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                }
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } catch (e) {}
+        }
+
+        function sendFeedbackViaEmail() {
+            const input = document.getElementById('feedback-input');
+            const rawMsg = input ? input.value.trim() : '';
+            if (!rawMsg) {
+                if (input) input.focus();
+                const status = document.getElementById('feedback-status');
+                if (status) {
+                    status.textContent = 'আগে অনুগ্রহ করে আপনার মতামত বা পরামর্শ লিখুন।';
+                    status.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const subject = encodeURIComponent('uperCalc - মতামত ও পরামর্শ');
+            const body = encodeURIComponent(buildFeedbackMessage());
+            const mailtoUrl = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+            triggerInternalLink(mailtoUrl, `ইমেইল (${SUPPORT_EMAIL}) প্রস্তুত হয়েছে`, rawMsg);
+        }
+
+        function sendFeedbackViaWhatsApp() {
+            const input = document.getElementById('feedback-input');
+            const rawMsg = input ? input.value.trim() : '';
+            if (!rawMsg) {
+                if (input) input.focus();
+                const status = document.getElementById('feedback-status');
+                if (status) {
+                    status.textContent = 'আগে অনুগ্রহ করে আপনার মতামত বা পরামর্শ লিখুন।';
+                    status.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const text = encodeURIComponent(buildFeedbackMessage());
+            const waUrl = `https://wa.me/${SUPPORT_WHATSAPP}?text=${text}`;
+            triggerInternalLink(waUrl, `হোয়াটসঅ্যাপ (01847665321) লিংক তৈরি হয়েছে`, rawMsg);
+        }
+
+        function submitFeedback(e) {
+            e.preventDefault();
+            const input = document.getElementById('feedback-input');
+            const status = document.getElementById('feedback-status');
+            if (!input || !status) return;
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const subject = encodeURIComponent('uperCalc - মতামত ও পরামর্শ');
+            const body = encodeURIComponent(buildFeedbackMessage());
+            const mailtoUrl = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+            const waUrl = `https://wa.me/${SUPPORT_WHATSAPP}?text=${body}`;
+
+            status.innerHTML = `
+                <div>ধন্যবাদ! আপনার মতামত সংরক্ষিত হয়েছে: <span class="text-[#b8f25b]">"${msg}"</span></div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <a href="${mailtoUrl}" class="px-3 py-1 rounded-lg text-xs font-semibold text-white bg-[#075b56] border border-[#85c872]/50">
+                        <i class="fa-solid fa-envelope mr-1"></i> ${SUPPORT_EMAIL}
+                    </a>
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg text-xs font-semibold text-[#043a37] bg-[#98d483]">
+                        <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp: 01847665321
+                    </a>
+                </div>
+            `;
+            status.classList.remove('hidden');
+            input.value = '';
+        }
+
+        document.addEventListener('click', (e) => {
+            const pickerTrigger = document.getElementById('all-80-picker-trigger');
+            const pickerPanel = document.getElementById('all-80-picker-panel');
+            if (pickerTrigger && pickerPanel && !pickerTrigger.contains(e.target) && !pickerPanel.contains(e.target)) {
+                closeFeaturePicker();
+            }
+            const btn = document.getElementById('ict-menu-btn');
+            const dd = document.getElementById('ict-dropdown');
+            if (btn && dd && !btn.contains(e.target) && !dd.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
+            const qBtn = document.getElementById('info-question-btn');
+            const qPopup = document.getElementById('question-info-popup');
+            if (qBtn && qPopup && !qBtn.contains(e.target) && !qPopup.contains(e.target)) {
+                qPopup.classList.add('hidden');
+            }
+        });
+
+        function initApp() {
+            updateDisplay();
+            updateMemoryBadge();
+            initFloatingDrag();
+            syncFloatingUi();
+            renderMenuFeatures();
+            renderMenuCategories();
+            renderFeaturePickerList();
+            renderHistory();
+            selectFeatureById(activeFeatureId);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
